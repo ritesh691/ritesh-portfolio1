@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 82 78">
+<title>Ritesh Prasad</title>
+<style>svg{color:#0c3836}@media(prefers-color-scheme:dark){svg{color:#f0d3a1}}</style>
+<g fill="currentColor">
+  <path d="M3 7h23c15 0 23 4.6 23 14.1 0 8.3-7.6 13.8-20 14.8-2 .1-6.4.2-11.4.2v-2h7.5C35.3 34.1 40 30.3 40 21c0-9-5-12.1-15.3-12.1h-5.3v42.5c0 6.4 1.6 7.3 8.1 7.7v1.5H3v-1.5c6.3-.4 7.9-1.2 7.9-7.7V16.5c0-6.6-1.6-7.5-7.9-8Z"/>
+  <path stroke="var(--paper,#fcfaf6)" stroke-width="2.8" paint-order="stroke" fill-rule="evenodd" d="M27.1 17h25.5c15.9 0 23.3 5.4 23.3 15.3 0 10.3-8.8 16-23.6 16h-8.1v12.5c0 6.9 1.6 7.7 9.1 8.1v1.6H27v-1.6c6.9-.4 8.5-1.4 8.5-8.1V26.6c0-6.6-1.6-7.7-8.4-8.1Zm17.1 1.9v27.4h7.1c10.2 0 15.4-3.8 15.4-13.9S61.5 19 51.4 19Z"/>
+  <path stroke="var(--paper,#fcfaf6)" stroke-width="2.6" paint-order="stroke" d="M18.6 34.2c17.7-.6 22 4.7 29.3 14.7 6.1 8.7 11.6 14.4 19.1 14.4 4.2 0 7.6-1.7 9.9-5.2l1.3 1c-2.4 5.1-7.4 8.5-14.1 8.5-11.5 0-17.5-5.4-24.9-16.5-6.3-9.5-10.5-15.2-20.6-15Z"/>
+</g>
+</svg>

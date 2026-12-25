@@ -1,0 +1,329 @@
+// Counts from the public github.com/ritesh691 calendar. Omitted dates have zero contributions.
+(() => {
+  const snapshot = {through:"2026-12-22", counts:{
+    "2025-09-16": 1,
+    "2026-03-17": 2,
+    "2026-03-26": 2,
+    "2026-03-29": 1,
+    "2026-03-30": 3,
+    "2026-03-31": 2,
+    "2026-07-10": 1,
+    "2026-07-11": 1,
+    "2026-08-01": 4,
+    "2026-08-04": 1,
+    "2026-08-07": 1,
+    "2026-08-08": 5,
+    "2026-08-09": 1,
+    "2026-08-10": 2,
+    "2026-08-11": 1,
+    "2026-08-13": 1,
+    "2026-08-14": 3,
+    "2026-08-15": 3,
+    "2026-08-16": 1,
+    "2026-08-18": 3,
+    "2026-08-19": 3,
+    "2026-08-31": 1,
+    "2026-09-02": 1,
+    "2026-09-04": 1,
+    "2026-09-05": 1,
+    "2026-09-08": 1,
+    "2026-09-09": 2,
+    "2026-09-10": 2,
+    "2026-09-11": 10,
+    "2026-09-12": 2,
+    "2026-09-13": 3,
+    "2026-09-14": 1,
+    "2026-09-16": 1,
+    "2026-09-20": 1,
+    "2026-09-22": 2,
+    "2026-09-23": 2,
+    "2026-09-24": 2,
+    "2026-09-25": 2,
+    "2026-10-02": 8,
+    "2026-10-19": 1,
+    "2026-10-20": 2,
+    "2026-10-22": 1,
+    "2026-10-23": 4,
+    "2026-10-24": 2,
+    "2026-10-26": 2,
+    "2026-11-28": 2,
+    "2026-11-30": 1,
+    "2026-12-01": 4,
+    "2026-12-02": 6,
+    "2026-12-03": 4,
+    "2026-12-04": 1,
+    "2026-12-06": 1,
+    "2026-12-08": 1,
+    "2026-12-09": 5,
+    "2026-12-12": 1,
+    "2026-12-15": 1,
+    "2026-12-17": 2,
+    "2026-12-21": 2
+  }};
+  const joined = "2025-09-16";
+  const day = 86400000;
+  const iso = ms => new Date(ms).toISOString().slice(0,10);
+  const format = new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",day:"numeric",month:"short",year:"numeric"});
+  const month = new Intl.DateTimeFormat("en-GB",{timeZone:"UTC",month:"short"});
+  const plural = n => n===1 ? "contribution" : "contributions";
+  const view = document.getElementById("activity-view");
+  view.innerHTML = `
+    <div class="activity-bar">
+      <p class="activity-summary" role="status" aria-atomic="true"></p>
+      <div class="activity-years" role="group" aria-label="Contribution period"></div>
+      <span class="scroll-hint" aria-hidden="true" hidden><svg viewBox="0 0 24 16"><path d="M2 8h20M7 3 2 8l5 5m10-10 5 5-5 5"/></svg>Scroll</span>
+    </div>
+    <p class="sr-only" id="calendar-help">Scroll horizontally for more months. Arrow keys move by day or week. Home and End move to the first and last date. Use the buttons below to visit active days.</p>
+    <div class="calendar" role="group" aria-label="Daily contributions" aria-describedby="calendar-help">
+      <div class="calendar-scroll"></div>
+    </div>
+    <div class="calendar-foot">
+      <div class="activity-inspector">
+        <button type="button" aria-label="Previous active day"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        <output aria-live="polite"></output>
+        <button type="button" aria-label="Next active day"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+      </div>
+      <div class="scale" aria-hidden="true">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</div>
+      <span class="sr-only">Brighter squares show more contributions.</span>
+    </div>`;
+  const years = view.querySelector(".activity-years");
+  const calendar = view.querySelector(".calendar");
+  const scroller = calendar.querySelector(".calendar-scroll");
+  const hint = view.querySelector(".scroll-hint");
+  // Hide partial month names where they slide beneath the fixed weekday axis.
+  const monthVisibility = new IntersectionObserver(entries=>{
+    for (const entry of entries) {
+      entry.target.style.visibility=entry.intersectionRatio>.98 ? "visible" : "hidden";
+    }
+  }, {root:scroller,rootMargin:"0px 0px 0px -31px",threshold:.98});
+  const tip = document.createElement("span");
+  tip.className="day-label";
+  tip.setAttribute("aria-hidden","true");
+  tip.hidden=true;
+  calendar.append(tip);
+  const summary = view.querySelector(".activity-summary");
+  const output = view.querySelector("output");
+  const [previous, next] = view.querySelectorAll(".activity-inspector button");
+  let history = snapshot;
+  let period = "All time";
+  let selected;
+  let cells = [];
+  let active = [];
+  const label = cell => cell.getAttribute("aria-label");
+  const level = count => count>=7 ? 4 : count>=4 ? 3 : count>=2 ? 2 : count;
+
+  // Keep the chosen day clear of the sticky weekday labels.
+  function reveal(cell) {
+    const bounds=scroller.getBoundingClientRect();
+    const rect=cell.getBoundingClientRect();
+    if (rect.left<bounds.left+40) scroller.scrollLeft+=rect.left-bounds.left-40;
+    else if (rect.right>bounds.right-6) scroller.scrollLeft+=rect.right-bounds.right+6;
+  }
+
+  function showDay(cell) {
+    tip.textContent=label(cell);
+    tip.hidden=false;
+    const rect=cell.getBoundingClientRect();
+    const bounds=calendar.getBoundingClientRect();
+    const left=rect.left-bounds.left+(rect.width-tip.offsetWidth)/2;
+    tip.style.left=Math.max(0,Math.min(left,calendar.clientWidth-tip.offsetWidth))+"px";
+    tip.style.top=rect.top-bounds.top+"px";
+  }
+
+  function select(cell, focus=false) {
+    if (!cell) return;
+    if (selected) {
+      selected.tabIndex=-1;
+      selected.setAttribute("aria-pressed","false");
+    }
+    cell.tabIndex=0;
+    cell.setAttribute("aria-pressed","true");
+    selected=cell;
+    output.textContent=label(cell);
+    previous.disabled=next.disabled=active.length===0 || (active.length===1 && cell===active[0]);
+    reveal(cell);
+    if (focus) cell.focus({preventScroll:true});
+  }
+
+  // One continuous calendar for every viewport, with a column for each week.
+  function draw(keepDate=false) {
+    const currentDate=keepDate && selected?.dataset.date;
+    const refocus=calendar.contains(document.activeElement);
+    const all=period==="All time";
+    const end=Date.parse(all ? history.through : [history.through,period+"-12-31"].sort()[0]);
+    const start=Date.parse(all ? joined : period+"-01-01");
+    const firstMonth=new Date(start).getUTCMonth();
+    const year=new Date(start).getUTCFullYear();
+    const from=Date.UTC(year,firstMonth,1);
+    const sunday=from-new Date(from).getUTCDay()*day;
+    const lastMonth=Date.UTC(new Date(end).getUTCFullYear(),new Date(end).getUTCMonth()+1,1);
+    const band=document.createElement("div");
+    band.className="calendar-band";
+    band.style.setProperty("--weeks",Math.ceil((lastMonth-sunday)/(7*day)));
+    const axis=document.createElement("div");
+    axis.className="day-axis";
+    band.append(axis);
+    let total=0;
+    cells=[];
+    active=[];
+    for (const [row,word] of [[3,"Mon"],[5,"Wed"],[7,"Fri"]]) {
+      const marker=document.createElement("span");
+      marker.textContent=word;
+      marker.ariaHidden="true";
+      marker.style.gridArea=row+" / 1";
+      axis.append(marker);
+    }
+    for (let t=from;t<=end;t+=day) {
+      const date=new Date(t);
+      const week=Math.floor((t-sunday)/(day*7))+2;
+      if (date.getUTCDate()===1) {
+        const marker=document.createElement("span");
+        marker.className="month";
+        marker.ariaHidden="true";
+        marker.textContent=month.format(t)+((date.getUTCMonth()===0 || t===from) ? " ’"+String(date.getUTCFullYear()).slice(2) : "");
+        marker.style.gridArea="1 / "+week+" / 2 / -1";
+        band.append(marker);
+      }
+      if(t<start) continue;
+      const key=iso(t);
+      const n=history.counts[key] || 0;
+      const cell=document.createElement("button");
+      cell.type="button";
+      cell.className="calendar-day";
+      cell.style.gridArea=(date.getUTCDay()+2)+" / "+week;
+      cell.dataset.date=key;
+      cell.dataset.level=level(n);
+      cell.setAttribute("aria-label",format.format(t)+" · "+n+" "+plural(n));
+      cell.setAttribute("aria-pressed","false");
+      cell.tabIndex=-1;
+      total+=n;
+      cells.push(cell);
+      if(n) active.push(cell);
+      band.append(cell);
+    }
+    tip.hidden=true;
+    monthVisibility.disconnect();
+    scroller.replaceChildren(band);
+    for (const marker of band.querySelectorAll(".month")) monthVisibility.observe(marker);
+    hint.hidden=scroller.scrollWidth<=scroller.clientWidth;
+    if (!keepDate) scroller.scrollLeft=scroller.scrollWidth;
+    const number=document.createElement("strong");
+    number.textContent=total.toLocaleString("en-US");
+    const days=document.createElement("span");
+    days.textContent=active.length+" active "+(active.length===1?"day":"days");
+    summary.replaceChildren(number," "+plural(total)+" ",days);
+    summary.setAttribute("aria-label",period+", "+total+" "+plural(total)+", "+days.textContent);
+    for(const button of years.children) button.setAttribute("aria-pressed",String(button.textContent===period));
+    select(cells.find(cell=>cell.dataset.date===currentDate) || active.at(-1) || cells.at(-1),refocus);
+  }
+
+  function periods() {
+    const options=["All time"];
+    for(let y=Number(history.through.slice(0,4));y>=Number(joined.slice(0,4));y--) options.push(String(y));
+    years.replaceChildren(...options.map(text=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent=text;
+      button.onclick=()=>{ period=text; draw(); };
+      return button;
+    }));
+  }
+
+  calendar.addEventListener("click",e=>{
+    if (e.target.matches(".calendar-day")) {select(e.target);showDay(e.target);}
+  });
+  calendar.addEventListener("focusin",e=>{
+    if(e.target.matches(".calendar-day")) {
+      reveal(e.target);
+      showDay(e.target);
+    }
+  });
+  scroller.addEventListener("scroll",()=>{
+    if (tip.hidden) return;
+    const cell=document.activeElement;
+    if (scroller.contains(cell) && cell.matches(".calendar-day")) {
+      const rect=cell.getBoundingClientRect();
+      const bounds=scroller.getBoundingClientRect();
+      if (rect.left>=bounds.left+31 && rect.right<=bounds.right) return showDay(cell);
+    }
+    tip.hidden=true;
+  });
+  calendar.addEventListener("focusout",()=>{tip.hidden=true;});
+  document.addEventListener("pointerdown",e=>{if(!calendar.contains(e.target)) tip.hidden=true;});
+  calendar.addEventListener("keydown",e=>{
+    if(e.key==="Escape") tip.hidden=true;
+    if(e.altKey || e.metaKey || e.ctrlKey) return;
+    const i=cells.indexOf(e.target);
+    const destination={ArrowLeft:i-7,ArrowRight:i+7,ArrowUp:i-1,ArrowDown:i+1,Home:0,End:cells.length-1}[e.key];
+    if(i<0 || destination===undefined) return;
+    e.preventDefault();
+    select(cells[destination],true);
+  });
+  calendar.addEventListener("pointerover",e=>{
+    if (e.pointerType==="mouse" && e.target.matches(".calendar-day")) showDay(e.target);
+  });
+  calendar.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse") tip.hidden=true;});
+  previous.onclick=()=>select(active.findLast(cell=>cell.dataset.date<selected.dataset.date) || active.at(-1));
+  next.onclick=()=>select(active.find(cell=>cell.dataset.date>selected.dataset.date) || active[0]);
+  periods();
+  draw();
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(()=>{
+      tip.hidden=true;
+      hint.hidden=scroller.scrollWidth<=scroller.clientWidth;
+      if(selected) reveal(selected);
+    }).observe(scroller);
+  }
+
+  // The browser-readable mirror supplies daily counts. Never replace the local
+  // history with a partial year, duplicate day, invalid date or inconsistent sum.
+  function readFeed(feed) {
+    const through=iso(Date.now());
+    const start=Date.UTC(Number(joined.slice(0,4)),0,1);
+    if (!Array.isArray(feed?.contributions) || !feed.total || through<snapshot.through) return;
+    const daily=new Map();
+    for (const {date,count} of feed.contributions) {
+      if (!Number.isSafeInteger(count) || count<0 || daily.has(date)) return;
+      daily.set(date,count);
+    }
+    const counts={};
+    let sum=0;
+    for (let time=start;time<=Date.parse(through);time+=day) {
+      const key=iso(time);
+      const n=daily.get(key);
+      if (n===undefined) return;
+      if (n>0) counts[key]=n;
+      sum+=n;
+      if (key.endsWith("-12-31") || key===through) {
+        if (feed.total[key.slice(0,4)]!==sum) return;
+        sum=0;
+      }
+    }
+    // A cached or empty response must not roll back the verified snapshot.
+    const total=data=>Object.values(data).reduce((sum,n)=>sum+n,0);
+    if (total(counts)<total(snapshot.counts)) return;
+    return {through,counts};
+  }
+
+  async function refresh() {
+    if(!navigator.onLine) return;
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),8000);
+    try {
+      const response=await fetch("https://github-contributions-api.jogruber.de/v4/ritesh691",{
+        credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal
+      });
+      if (!response.ok) return;
+      const updated=readFeed(await response.json());
+      if (!updated) return;
+      const sameYear=updated.through.slice(0,4)===history.through.slice(0,4);
+      if (updated.through===history.through && JSON.stringify(updated.counts)===JSON.stringify(history.counts)) return;
+      history=updated;
+      if(!sameYear) periods();
+      draw(true);
+    } catch {
+      // The bundled calendar is already visible and works offline.
+    } finally {clearTimeout(timer);}
+  }
+  refresh();
+})();
