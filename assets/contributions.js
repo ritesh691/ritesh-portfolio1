@@ -1,6 +1,6 @@
 // Counts from the public github.com/ritesh691 calendar. Omitted dates have zero contributions.
 (() => {
-  const snapshot = {through:"2026-12-22", counts:{
+  const snapshot = {through:"2026-12-27", counts:{
     "2025-09-16": 1,
     "2026-03-17": 2,
     "2026-03-26": 2,
@@ -58,7 +58,13 @@
     "2026-12-12": 1,
     "2026-12-15": 1,
     "2026-12-17": 2,
-    "2026-12-21": 2
+    "2026-12-21": 2,
+    "2026-12-22": 3,
+    "2026-12-23": 2,
+    "2026-12-24": 3,
+    "2026-12-25": 3,
+    "2026-12-26": 5,
+    "2026-12-27": 4
   }};
   const joined = "2025-09-16";
   const day = 86400000;
@@ -69,7 +75,10 @@
   const view = document.getElementById("activity-view");
   view.innerHTML = `
     <div class="activity-bar">
-      <p class="activity-summary" role="status" aria-atomic="true"></p>
+      <div>
+        <p class="activity-summary" role="status" aria-atomic="true"></p>
+        <p class="activity-source"></p>
+      </div>
       <div class="activity-years" role="group" aria-label="Contribution period"></div>
       <div class="month-scroll" role="group" aria-label="Scroll calendar" hidden>
         <button type="button" aria-label="Earlier months"><svg aria-hidden="true"><use href="#forward"/></svg></button>
@@ -128,10 +137,13 @@
   tip.hidden=true;
   calendar.append(tip);
   const summary = view.querySelector(".activity-summary");
+  const source = view.querySelector(".activity-source");
   const output = view.querySelector("output");
   const [previous, next] = view.querySelectorAll(".activity-inspector button");
   let history = snapshot;
-  let period = "All time";
+  let profile = {start:"2025-12-21",through:"2026-12-26",counts:snapshot.counts};
+  let period = "Last year";
+  let verified=false;
   let selected;
   let cells = [];
   let active = [];
@@ -260,9 +272,11 @@
   function draw(keepDate=false) {
     const currentDate=keepDate && selected?.dataset.date;
     const refocus=calendar.contains(document.activeElement);
+    const rolling=period==="Last year";
     const all=period==="All time";
-    const end=Date.parse(all ? history.through : [history.through,period+"-12-31"].sort()[0]);
-    const start=Date.parse(all ? joined : period+"-01-01");
+    const end=Date.parse(rolling ? profile.through : all ? history.through : [history.through,period+"-12-31"].sort()[0]);
+    const start=Date.parse(rolling ? profile.start : all ? joined : period+"-01-01");
+    const counts=rolling ? profile.counts : history.counts;
     const firstMonth=new Date(start).getUTCMonth();
     const year=new Date(start).getUTCFullYear();
     const from=Date.UTC(year,firstMonth,1);
@@ -301,7 +315,7 @@
       }
       if(t<start) continue;
       const key=iso(t);
-      const n=history.counts[key] || 0;
+      const n=counts[key] || 0;
       const cell=document.createElement("button");
       cell.type="button";
       cell.className="calendar-day";
@@ -327,6 +341,8 @@
     days.textContent=active.length+" active "+(active.length===1?"day":"days");
     summary.replaceChildren(number," "+plural(total)+" ",days);
     summary.setAttribute("aria-label",period+", "+total+" "+plural(total)+", "+days.textContent);
+    source.textContent=(verified ? "GitHub" : !rolling && history!==snapshot ? "Public feed" : "Saved")+
+      " · "+format.format(start)+" – "+format.format(end);
     for(const button of years.children) button.setAttribute("aria-pressed",String(button.textContent===period));
     select(cells.find(cell=>cell.dataset.date===currentDate) || active.at(-1) || cells.at(-1),refocus);
     updateMonthScroll();
@@ -334,7 +350,7 @@
   }
 
   function periods() {
-    const options=["All time"];
+    const options=["Last year","All time"];
     for(let y=Number(history.through.slice(0,4));y>=Number(joined.slice(0,4));y--) options.push(String(y));
     years.replaceChildren(...options.map(text=>{
       const button=document.createElement("button");
@@ -397,13 +413,16 @@
   // The browser-readable mirror supplies daily counts. Never replace the local
   // history with a partial year, duplicate day, invalid date or inconsistent sum.
   function readFeed(feed) {
-    const through=iso(Date.now());
+    let through=iso(Date.now());
     const start=Date.UTC(Number(joined.slice(0,4)),0,1);
-    if (!Array.isArray(feed?.contributions) || !feed.total || through<snapshot.through) return;
+    if (!Array.isArray(feed?.contributions) || !feed.total) return;
+    const tomorrow=iso(Date.now()+day);
     const daily=new Map();
     for (const {date,count} of feed.contributions) {
       if (!Number.isSafeInteger(count) || count<0 || daily.has(date)) return;
       daily.set(date,count);
+      // A contributor's local date may already be tomorrow in UTC.
+      if (count && date===tomorrow) through=tomorrow;
     }
     const counts={};
     let sum=0;
@@ -424,25 +443,38 @@
     return {through,counts};
   }
 
-  async function refresh() {
-    if(!navigator.onLine) return;
+  async function load(url) {
     const controller=new AbortController();
     const timer=setTimeout(()=>controller.abort(),8000);
     try {
-      const response=await fetch("https://github-contributions-api.jogruber.de/v4/ritesh691",{
+      const response=await fetch(url,{
         credentials:"omit",referrerPolicy:"no-referrer",signal:controller.signal
       });
-      if (!response.ok) return;
-      const updated=readFeed(await response.json());
-      if (!updated) return;
-      const sameYear=updated.through.slice(0,4)===history.through.slice(0,4);
-      if (updated.through===history.through && JSON.stringify(updated.counts)===JSON.stringify(history.counts)) return;
-      history=updated;
-      if(!sameYear) periods();
-      draw(true);
+      if (response.ok) return await response.json();
     } catch {
-      // The bundled calendar is already visible and works offline.
+      // Static hosting, a timeout or a network failure can leave this source unavailable.
     } finally {clearTimeout(timer);}
   }
+  async function refresh() {
+    if(!navigator.onLine || document.hidden) return;
+    const data=location.protocol!=="file:" && await load("./api/contributions");
+    const lastYear=history.through.slice(0,4);
+    if (data?.profile?.counts && data?.history?.counts) {
+      if (verified && JSON.stringify(data.profile)===JSON.stringify(profile) &&
+          JSON.stringify(data.history)===JSON.stringify(history)) return;
+      profile=data.profile;
+      history=data.history;
+      verified=true;
+    } else {
+      if (verified) return;
+      const mirror=readFeed(await load("https://github-contributions-api.jogruber.de/v4/ritesh691"));
+      if (!mirror) return;
+      history=mirror;
+    }
+    if (lastYear!==history.through.slice(0,4)) periods();
+    draw(true);
+  }
   refresh();
+  window.addEventListener("online",refresh);
+  setInterval(refresh,300000);
 })();

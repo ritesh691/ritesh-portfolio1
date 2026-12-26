@@ -29,9 +29,11 @@ Choose either image or **View certificate** to open the full-size viewer. Use **
 
 ## GitHub contributions
 
-[GitHub activity](https://github.com/ritesh691) follows the selected projects. Choose **All time** or a year. Hover or tap a square for its date and contribution count. With a square focused, Up and Down move one day, Left and Right move one week, and Home and End go to the first and last date. The two arrow buttons skip to days with contributions.
+[GitHub activity](https://github.com/ritesh691) defaults to the public profile’s **Last year** calendar. Choose **All time** or a calendar year for a different date range. Hover or tap a square for its date and contribution count. With a square focused, Up and Down move one day, Left and Right move one week, and Home and End go to the first and last date. The two arrow buttons skip to days with contributions.
 
-All months appear in one continuous timeline. Swipe or scroll sideways to see earlier months on small screens. The bundled data in `assets/contributions.js` covers the public GitHub calendar from 16 September 2025 through 22 December 2026. It includes 128 contributions on 58 days. Each page load tries to refresh the calendar from the [public contribution feed](https://github-contributions-api.jogruber.de/v4/ritesh691) without sending credentials or a referrer. If the feed is offline or incomplete, the bundled calendar remains available. Counts reflect what GitHub shows publicly and can include activity beyond commits. The intensity scale groups days with 0, 1, 2–3, 4–6 and 7 or more contributions.
+All months appear in one continuous timeline. Swipe or scroll sideways to see earlier months. On Vercel, `api/contributions.mjs` checks each public GitHub calendar against its own published total and caches successful results for five minutes. GitHub’s rolling and calendar-year views can end on different dates. The page checks on load and every five minutes while visible.
+
+The date range and source appear under the count. **Saved** identifies a dated offline copy. On static hosting or if the function cannot fetch the calendars, the yearly and all-time views can also use the [public feed](https://github-contributions-api.jogruber.de/v4/ritesh691). The intensity scale groups days with 0, 1, 2–3, 4–6 and 7 or more contributions.
 
 ## About, experience and contact
 

@@ -243,6 +243,7 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 .activity-bar,.calendar-foot {justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .activity-bar {margin-bottom:25px}
 .activity-summary {white-space:nowrap;font-size:1.08rem;color:var(--text)}
+.activity-source {margin-top:5px;color:var(--muted);font-size:.83rem;font-variant-numeric:tabular-nums}
 .activity-summary strong {font:475 2.65rem/1 var(--serif);color:var(--accent);letter-spacing:-.045em;vertical-align:-.09em;margin-right:5px}
 .activity-summary span {display:inline-block;margin-left:19px;padding-left:19px;border-left:1px solid var(--strong);line-height:1.1;color:var(--muted)}
 .activity-years {gap:24px;flex-wrap:wrap}
@@ -255,10 +256,12 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
   .activity-years {margin-left:auto}
 }
 @media(max-width:760px) {
-  .activity-summary {flex-basis:100%}
+  .activity-bar>div:first-child {flex-basis:100%}
+  .activity-source {font-size:.76rem}
+  .activity-years {gap:14px}
 }
 @media(max-width:360px) {
-  .activity-years {gap:16px}
+  .activity-years {gap:10px}
 }
 .activity-years button {min-height:44px;color:var(--muted);font-size:.95rem;font-weight:550;border-bottom:2px solid transparent}
 .activity-years button:is(:hover,[aria-pressed=true]) {color:var(--accent);border-color:currentColor}
