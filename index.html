@@ -45,17 +45,59 @@
 </g>
     </symbol>
   </svg>
+  <div class="opening" hidden>
+    <div class="bookplate" aria-hidden="true">
+      <div class="opening-crest">
+        <svg viewBox="0 0 140 140" class="crest-ring">
+          <circle cx="70" cy="70" r="64" pathLength="1"/>
+          <circle cx="70" cy="70" r="58" stroke-dasharray="1 4"/>
+          <path d="M70 0l4 6-4 6-4-6zM70 128l4 6-4 6-4-6zM0 70l6-4 6 4-6 4zM128 70l6-4 6 4-6 4z" fill="currentColor"/>
+        </svg>
+        <svg class="monogram"><use href="#crest"/></svg>
+      </div>
+      <p>Ritesh <em>Prasad</em></p>
+      <span>Full-stack developer</span>
+    </div>
+    <button type="button">Skip intro <svg aria-hidden="true"><use href="#forward"/></svg></button>
+  </div>
+  <script>
+    // Display the cover before first paint. Deep links always go straight to their section.
+    (() => {
+      const cover = document.querySelector(".opening");
+      const motion = matchMedia("(prefers-reduced-motion: reduce)");
+      if (motion.matches || (location.hash && location.hash !== "#top") ||
+          performance.getEntriesByType("navigation")[0]?.type === "back_forward") return;
+      try { document.documentElement.dataset.theme = localStorage.getItem("rp-portfolio-theme") === "light" ? "light" : "dark"; } catch {}
+      cover.hidden = false;
+      const events = new AbortController();
+      const options = { signal: events.signal };
+      const fallback = setTimeout(dismiss, 2300);
+      function dismiss() {
+        cover.hidden = true;
+        clearTimeout(fallback);
+        events.abort();
+      }
+      cover.addEventListener("animationend", e => {
+        if (e.animationName === "open-cover") dismiss();
+      }, options);
+      cover.addEventListener("click", dismiss, options);
+      window.addEventListener("keydown", dismiss, options);
+      window.addEventListener("scroll", dismiss, options);
+      window.addEventListener("pagehide", dismiss, options);
+      motion.addEventListener("change", dismiss, options);
+    })();
+  </script>
   <a class="skip" href="#main">Skip to content</a>
   <header>
     <div class="wrap bar">
       <a class="brand" aria-label="Ritesh Prasad home" href="#top"><svg aria-hidden="true" class="monogram"><use href="#crest"/></svg></a>
       <nav aria-label="Main">
         <a href="#top" aria-current="location">Home</a>
+        <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#skills">Skills</a>
         <a href="#education">Education</a>
         <a href="#hackathons"><span class="events-full">Hackathons</span><span class="events-short">Events</span></a>
-        <a href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>
       <div class="utility">
@@ -95,6 +137,40 @@
         </div>
       </div>
     </section>
+    <div class="profile-pages">
+      <section id="about" class="wrap about" aria-labelledby="about-heading">
+        <div class="bio">
+          <h2 id="about-heading">About <em>me.</em></h2>
+          <p class="bio-intro"><span data-edit="About headline">I build web apps</span> <em data-edit="About headline emphasis">from interface to API.</em></p>
+          <p data-edit="About">I study computer science at RKGIT and build web applications with React, Node.js and MongoDB. In SkillBridge, students can compare internships, see which skills they already have and find resources to learn the ones they need.</p>
+          <p data-edit="Current focus">I especially enjoy working on backend problems. In Appointment Scheduler, the server checks availability again when a patient confirms a booking because someone else may have taken the slot.</p>
+          <div class="links bio-links">
+            <a class="sub-link" href="#skills">Explore my skills <svg aria-hidden="true"><use href="#down"/></svg></a>
+            <a href="https://github.com/ritesh691"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+            <a data-linkedin href="https://www.linkedin.com/in/ritesh-prasad-9a6a17342/"><svg aria-hidden="true"><use href="#in"/></svg>LinkedIn</a>
+          </div>
+        </div>
+        <div class="showcase">
+          <div class="notes-header">
+            <a href="#projects">Selected projects <svg aria-hidden="true"><use href="#out"/></svg></a>
+          </div>
+          <div class="project-strip" role="group" aria-label="Open project notes">
+            <button class="sample" type="button" data-project="panel-0" aria-haspopup="dialog" aria-controls="detail" aria-label="View SkillBridge project notes">
+              <span class="sample-art"><strong>SkillBridge</strong><small>Jobs &amp; internships</small><img src="assets/bridge.svg" alt="" width="640" height="255" loading="lazy"></span>
+              <span class="sample-title">SkillBridge</span>
+            </button>
+            <button class="sample" type="button" data-project="panel-1" aria-haspopup="dialog" aria-controls="detail" aria-label="View TwitterC project notes">
+              <span class="sample-art"><img src="assets/twitterc.png" alt="" width="1340" height="868" loading="lazy"></span>
+              <span class="sample-title">TwitterC</span>
+            </button>
+            <button class="sample" type="button" data-project="panel-2" aria-haspopup="dialog" aria-controls="detail" aria-label="View Appointment Scheduler project notes">
+              <span class="sample-art"><img src="assets/appointments.png" alt="" width="1360" height="860" loading="lazy"></span>
+              <span class="sample-title">Appointment Scheduler</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
     <section class="work section" id="projects" aria-labelledby="projects-heading">
       <div class="wrap">
         <div class="section-head">
@@ -179,14 +255,6 @@
             </template>
           </article>
         </div>
-        <section id="contributions" aria-labelledby="activity-heading">
-          <div class="section-head">
-            <h2 id="activity-heading">GitHub <em>activity</em></h2>
-            <a class="sub-link" href="https://github.com/ritesh691" aria-label="@ritesh691 on GitHub"><svg aria-hidden="true"><use href="#git"/></svg><span>@ritesh691</span><svg aria-hidden="true"><use href="#out"/></svg></a>
-          </div>
-          <div id="activity-view"></div>
-          <noscript>Open my GitHub profile to explore my contribution history.</noscript>
-        </section>
       </div>
     </section>
     <section class="section toolkit" id="skills" aria-labelledby="skills-heading">
@@ -227,6 +295,14 @@
           </div>
         </div>
       </div>
+    </section>
+    <section class="wrap" id="contributions" aria-labelledby="activity-heading">
+      <div class="section-head">
+        <h2 id="activity-heading">GitHub <em>contributions</em></h2>
+        <a class="sub-link" href="https://github.com/ritesh691" aria-label="@ritesh691 on GitHub"><svg aria-hidden="true"><use href="#git"/></svg><span>@ritesh691</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+      <div id="activity-view"></div>
+      <noscript>Open my GitHub profile to explore my contribution history.</noscript>
     </section>
     <section class="section education" id="education" aria-labelledby="education-heading">
       <div class="wrap">
@@ -327,21 +403,26 @@
     <section class="expo" id="ai-summit" aria-labelledby="expo-title">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="expo-title">AI Summit <em>2026 Expo</em></h2>
+          <h2 id="expo-title">AI Summit <em>experience</em></h2>
           <span class="academic-rule" aria-hidden="true"></span>
           <p class="category"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M9 5V3h6v2m-6 4h6M8 17c0-3 8-3 8 0"/><circle cx="12" cy="12" r="1.5"/></svg> Visitor</p>
         </div>
         <div class="expo-overview">
-          <p class="expo-intro">At the India AI Impact Summit, I visited the Google booth and explored the exhibits, from the W03 humanoid robot to a portrait made of circuit boards.</p>
+          <p class="expo-intro">At the India AI Impact Summit 2026 Expo, I visited the Google booth and explored the exhibits, from the W03 humanoid robot to a portrait made of circuit boards.</p>
           <div class="expo-controls" role="group" aria-label="Gallery playback" hidden>
             <button type="button" class="expo-back" aria-label="Previous gallery photo"><svg aria-hidden="true"><use href="#forward"/></svg></button>
             <button type="button" class="expo-toggle" aria-label="Pause gallery">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14M17 5v14"/></svg>
             </button>
             <button type="button" class="expo-next" aria-label="Next gallery photo"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+            <button type="button" class="music-toggle" data-paused aria-controls="summit-music">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3 21 12 6 21Z"/></svg>
+              <span>Play music</span>
+            </button>
           </div>
         </div>
       </div>
+      <audio id="summit-music" src="assets/summit.mp3" preload="none" loop></audio>
       <div class="expo-gallery">
         <figure class="expo-photo">
           <a href="assets/ai-summit-flags.jpeg" aria-label="Enlarge photo 1 of 11 · Ritesh Prasad by a fountain surrounded by international flags">
@@ -423,38 +504,6 @@
       </div>
     </section>
     <div class="profile-pages">
-      <section id="about" class="wrap about" aria-labelledby="about-heading">
-        <div class="bio">
-          <h2 id="about-heading">About <em>me.</em></h2>
-          <p class="bio-intro"><span data-edit="About headline">I build web apps,</span> <em data-edit="About headline emphasis">from interface to API.</em></p>
-          <p data-edit="About">I’m Ritesh, a computer science student at RKGIT. My projects include a job search tool for students and a booking system for patients. I work with React, Node.js and MongoDB.</p>
-          <p data-edit="Current focus">I’m interested in how APIs handle competing requests. In Appointment Scheduler, the server checks the slot again when a patient confirms a booking.</p>
-          <div class="links bio-links">
-            <a class="sub-link" href="#skills">Explore my skills <svg aria-hidden="true"><use href="#down"/></svg></a>
-            <a href="https://github.com/ritesh691"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
-            <a data-linkedin href="https://www.linkedin.com/in/ritesh-prasad-9a6a17342/"><svg aria-hidden="true"><use href="#in"/></svg>LinkedIn</a>
-          </div>
-        </div>
-        <div class="showcase">
-          <div class="notes-header">
-            <a href="#projects">Selected projects <svg aria-hidden="true"><use href="#out"/></svg></a>
-          </div>
-          <div class="project-strip" role="group" aria-label="Open project notes">
-            <button class="sample" type="button" data-project="panel-0" aria-haspopup="dialog" aria-controls="detail" aria-label="View SkillBridge project notes">
-              <span class="sample-art"><strong>SkillBridge</strong><small>Jobs &amp; internships</small><img src="assets/bridge.svg" alt="" width="640" height="255" loading="lazy"></span>
-              <span class="sample-title">SkillBridge</span>
-            </button>
-            <button class="sample" type="button" data-project="panel-1" aria-haspopup="dialog" aria-controls="detail" aria-label="View TwitterC project notes">
-              <span class="sample-art"><img src="assets/twitterc.png" alt="" width="1340" height="868" loading="lazy"></span>
-              <span class="sample-title">TwitterC</span>
-            </button>
-            <button class="sample" type="button" data-project="panel-2" aria-haspopup="dialog" aria-controls="detail" aria-label="View Appointment Scheduler project notes">
-              <span class="sample-art"><img src="assets/appointments.png" alt="" width="1360" height="860" loading="lazy"></span>
-              <span class="sample-title">Appointment Scheduler</span>
-            </button>
-          </div>
-        </div>
-      </section>
       <section class="wrap experience" id="experience" aria-labelledby="experience-heading">
         <div class="career-panel">
           <div class="cameo">
@@ -513,10 +562,24 @@
       </section>
     </div>
   </main>
-  <footer>
+  <footer id="footer">
     <div class="wrap">
-      <span class="byline"><svg aria-hidden="true" class="monogram"><use href="#crest"/></svg> © Ritesh Prasad</span>
-      <a href="#top">Back to top <svg aria-hidden="true"><use href="#down"/></svg></a>
+      <div class="signature">
+        <svg aria-hidden="true" class="monogram"><use href="#crest"/></svg>
+        <p>Ritesh <em>Prasad</em></p>
+        <span>Full-stack developer</span>
+      </div>
+      <div class="red-fort" aria-hidden="true"></div>
+      <div class="footer-dock" role="group" aria-label="Quick links and appearance">
+        <a href="https://github.com/ritesh691" aria-label="GitHub"><svg aria-hidden="true"><use href="#git"/></svg></a>
+        <a data-linkedin href="https://www.linkedin.com/in/ritesh-prasad-9a6a17342/" aria-label="LinkedIn"><svg aria-hidden="true"><use href="#in"/></svg></a>
+        <a href="mailto:riteshprasad691@gmail.com" aria-label="Email Ritesh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="m3 6 9 7 9-7"/></svg></a>
+        <a href="assets/Ritesh-Prasad-Resume.pdf" target="_blank" rel="noopener" aria-label="View résumé"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6m-6 4h5"/></svg></a>
+      </div>
+      <div class="footer-base">
+        <span class="byline">© Ritesh Prasad</span>
+        <a class="back-top" href="#top">Back to top <svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
     </div>
   </footer>
   <dialog id="certificate-viewer" aria-labelledby="certificate-heading">

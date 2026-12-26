@@ -17,7 +17,7 @@ Each skill has an icon beside its name. On first view the icons drop into an env
 
 ## AI Summit 2026 Expo
 
-The visitor gallery follows Hackathon Experience. Eleven photos from `assets/` move in one continuous row, starting with the flags portrait. Use the playback buttons to pause, resume or step through the photos. Reduced motion starts the gallery paused. Only the flags, venue and conference stage photos have legible timestamps. Select a photo for the full image and caption, use the arrow keys to browse, and press Escape to close.
+The visitor gallery follows Hackathon Experience. Eleven photos move in one continuous row, starting with the flags portrait. The gallery starts paused for visitors who prefer reduced motion. Use the round pause or play button to control the photos independently of **Play music** and **Pause music**. The instrumental loop starts only on request. Both pause while the section is off screen, the tab is hidden or the photo viewer is open. The arrows also work while paused. Only the flags, venue and conference stage photos have legible timestamps. Select a photo for the full image and caption, use the arrow keys to browse, and press Escape to close.
 
 ## Hackathons & Certifications
 

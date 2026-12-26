@@ -45,7 +45,7 @@ if (location.protocol === "file:") {
   const openEditor = document.createElement("button");
   openEditor.className = "local";
   openEditor.textContent = "Edit portfolio";
-  document.querySelector("footer a").before(openEditor);
+  document.querySelector(".back-top").before(openEditor);
   const dialog = document.createElement("dialog");
   dialog.className = "local";
   dialog.setAttribute("aria-labelledby", "editor-heading");
@@ -80,7 +80,7 @@ if (location.protocol === "file:") {
       value => { node.textContent = value; });
   });
   addField("Email", email.textContent, "email", value => {
-    document.querySelectorAll("#contact a[href^='mailto:']").forEach(link => {
+    document.querySelectorAll("#contact a[href^='mailto:'], .footer-dock a[href^='mailto:']").forEach(link => {
       link.href = "mailto:" + value;
     });
     email.textContent = value;
@@ -107,6 +107,7 @@ if (location.protocol === "file:") {
     page.querySelector("#activity-view").replaceChildren();
     page.querySelector(".expo-gallery").classList.remove("moving");
     page.querySelector(".expo-controls").hidden=true;
+    page.querySelector(".footer-theme").remove();
     page.querySelectorAll(".tags .tech").forEach(node=>node.remove());
     page.querySelector("#replay").hidden = true;
     page.querySelectorAll(".local").forEach(node => node.remove());
@@ -138,15 +139,24 @@ if (location.protocol === "file:") {
 
 // Store the theme on this device. A new visitor starts with the night palette.
 const theme = document.querySelector("#theme");
+const footerTheme = theme.cloneNode(true);
+footerTheme.removeAttribute("id");
+footerTheme.removeAttribute("title");
+footerTheme.removeAttribute("aria-pressed");
+footerTheme.className = "footer-theme";
+document.querySelector(".footer-dock").append(footerTheme);
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   theme.setAttribute("aria-pressed", String(dark));
+  footerTheme.setAttribute("aria-label", dark ? "Light mode" : "Dark mode");
   document.querySelector('meta[name="theme-color"]').content = dark ? "#071f20" : "#faf8ef";
 }
 let dark = true;
 try { dark = localStorage.getItem("rp-portfolio-theme") !== "light"; } catch {}
 setTheme(dark);
 theme.hidden = false;
+footerTheme.hidden = false;
+footerTheme.onclick = () => theme.click();
 theme.onclick = () => {
   dark = !dark;
   setTheme(dark);
@@ -389,7 +399,11 @@ function setupExpoStrip() {
   const toggle=controls.querySelector(".expo-toggle");
   const interval=10000;
   const duration=interval*frames.length;
+  const music=document.querySelector("#summit-music");
+  music.volume=0.42;
+  const sound=controls.querySelector(".music-toggle");
   let paused=reducedMotion.matches;
+  let musicEnabled=false;
   let visible=false;
   let touch=null;
   let stepAnimation=0;
@@ -406,9 +420,24 @@ function setupExpoStrip() {
   strip.classList.add("moving");
   controls.hidden=false;
 
+  function showPlayback(button,stopped,label) {
+    button.toggleAttribute("data-paused",stopped);
+    button.querySelector("path").setAttribute("d",stopped ? "M6 3 21 12 6 21Z" : "M7 5v14M17 5v14");
+    button.setAttribute("aria-label",label);
+    if (button===sound) sound.querySelector("span").textContent=label;
+    else button.title=label;
+  }
   function sync() {
-    const play=visible && !paused && !document.hidden && !viewer.open && !touch &&
-      !stepAnimation && !strip.querySelector("a:focus-visible");
+    const active=visible && !document.hidden && !viewer.open;
+    if (!active || !musicEnabled) music.pause();
+    else if (music.paused) {
+      music.play().catch(error=>{
+        if (error.name==="AbortError" || !musicEnabled) return;
+        musicEnabled=false;
+        showPlayback(sound,true,"Retry music");
+      });
+    }
+    const play=active && !paused && !touch && !stepAnimation && !strip.querySelector("a:focus-visible");
     for (const track of tracks) {
       if (play) track.play();
       else track.pause();
@@ -416,11 +445,14 @@ function setupExpoStrip() {
   }
   function setPaused(value) {
     paused=value;
-    toggle.toggleAttribute("data-paused",paused);
-    toggle.setAttribute("aria-label",paused ? "Play gallery" : "Pause gallery");
-    toggle.querySelector("path").setAttribute("d",paused ? "M6 3 21 12 6 21Z" : "M7 5v14M17 5v14");
+    showPlayback(toggle,paused,paused ? "Play gallery" : "Pause gallery");
     sync();
   }
+  sound.onclick=()=>{
+    musicEnabled=!musicEnabled;
+    showPlayback(sound,!musicEnabled,musicEnabled ? "Pause music" : "Play music");
+    sync();
+  };
   function seek(time) {
     const position=((time%duration)+duration)%duration;
     for (const track of tracks) track.currentTime=position;
@@ -466,14 +498,29 @@ function setupExpoStrip() {
     } else sync();
   },{passive:true});
   strip.addEventListener("touchcancel",()=>{touch=null;sync();});
-  reducedMotion.addEventListener("change",()=>setPaused(reducedMotion.matches));
+  reducedMotion.addEventListener("change",()=>{ if (reducedMotion.matches) setPaused(true); });
+  window.addEventListener("pagehide",()=>{ visible=false;sync(); });
   document.addEventListener("visibilitychange",sync);
   new MutationObserver(sync).observe(viewer,{attributes:true,attributeFilter:["open"]});
-  new IntersectionObserver(([entry])=>{
-    visible=entry.isIntersecting;
-    if (visible) frames.forEach(frame=>{frame.querySelector("img").loading="eager";});
+  const section=strip.closest("section");
+  // Load all eleven frames on approach, including those translated beyond the viewport.
+  const preload=new IntersectionObserver(([entry])=>{
+    if (!entry.isIntersecting) return;
+    preload.disconnect();
+    frames.forEach(frame=>{frame.querySelector("img").loading="eager";});
+    music.preload="auto";
+  },{rootMargin:"900px 0px"});
+  preload.observe(section);
+  const observer=new IntersectionObserver(entries=>{
+    const entry=entries[entries.length-1];
+    visible=entry.isIntersecting && entry.intersectionRatio>=0.15;
     sync();
-  }).observe(strip);
+  },{threshold:0.15,rootMargin:"-80px 0px 0px"});
+  observer.observe(section);
+  window.addEventListener("pageshow",event=>{
+    if (event.persisted) {observer.unobserve(section);observer.observe(section);}
+  });
+  showPlayback(sound,true,"Play music");
   setPaused(paused);
 }
 setupExpoStrip();
