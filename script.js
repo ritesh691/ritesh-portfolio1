@@ -34,14 +34,6 @@ portraitSwitch.addEventListener("click", () => {
 
 // The editor is available only when opening the file directly on your computer.
 if (location.protocol === "file:") {
-  // Browsers may open local PDFs in their viewer even when download is set.
-  const resume = document.querySelector(".resume-download");
-  resume.querySelector("span").textContent = "View résumé";
-  resume.setAttribute("aria-label", "View résumé (PDF, opens in a new tab)");
-  resume.target = "_blank";
-  resume.rel = "noopener";
-  resume.removeAttribute("download");
-  resume.querySelector("path").setAttribute("d", "M5 19 19 5M6 5h13v13");
   const openEditor = document.createElement("button");
   openEditor.className = "local";
   openEditor.textContent = "Edit portfolio";
@@ -94,13 +86,6 @@ if (location.protocol === "file:") {
     inputs.forEach(apply => apply());
     dialog.close();
     const page = document.documentElement.cloneNode(true);
-    const exportedResume = page.querySelector(".resume-download");
-    exportedResume.querySelector("span").textContent = "Download résumé";
-    exportedResume.setAttribute("aria-label", "Download résumé (PDF)");
-    exportedResume.download = "Ritesh-Prasad-Resume.pdf";
-    exportedResume.removeAttribute("target");
-    exportedResume.removeAttribute("rel");
-    exportedResume.querySelector("path").setAttribute("d", "M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5");
     renderSkills();
     page.querySelector(".mail-stream").replaceChildren();
     page.querySelector(".cameo").replaceWith(initialCameo.cloneNode(true));
