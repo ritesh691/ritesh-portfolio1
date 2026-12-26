@@ -83,6 +83,13 @@
         <output aria-live="polite"></output>
         <button type="button" aria-label="Next active day"><svg aria-hidden="true"><use href="#forward"/></svg></button>
       </div>
+      <button type="button" class="snake-toggle">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="snake-pause" stroke-width="3" d="M8 5v14m8-14v14"/>
+          <path class="snake-play" d="M6 4l13 8-13 8Z" fill="currentColor"/>
+        </svg>
+        <span>Play snake</span>
+      </button>
       <div class="scale" aria-hidden="true">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</div>
       <span class="sr-only">Brighter squares show more contributions.</span>
     </div>`;
@@ -111,6 +118,91 @@
   let active = [];
   const label = cell => cell.getAttribute("aria-label");
   const level = count => count>=7 ? 4 : count>=4 ? 3 : count>=2 ? 2 : count;
+
+  // Trace visible weeks only. The snake is painted over the cells, never into the data.
+  const snakeButton=view.querySelector(".snake-toggle");
+  const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
+  let running=!reduceMotion.matches, inView=false;
+  let route=[], trail=[], cursor=0, snakeTimer;
+
+  function snakePath() {
+    const bounds=scroller.getBoundingClientRect();
+    const weeks=new Map();
+    for(const cell of cells) {
+      const rect=cell.getBoundingClientRect();
+      if(rect.left<bounds.left+31 || rect.right>bounds.right+1) continue;
+      const col=Number(cell.style.gridColumnStart);
+      if(!weeks.has(col)) weeks.set(col,[]);
+      weeks.get(col)[Number(cell.style.gridRowStart)]=cell;
+    }
+    const path=[];
+    let row=5;
+    for(const [col,week] of weeks) {
+      const rows=week.map((_,i)=>i).filter(Boolean);
+      const first=rows[0], last=rows.at(-1);
+      row=Math.min(last,Math.max(first,row));
+      const target=rows.find(i=>week[i].dataset.level!=="0" && Math.abs(i-row)<=2)
+        ?? Math.round(5+2.7*Math.sin(col*.61));
+      const end=Math.min(last,Math.max(first,target));
+      path.push({cell:week[row],angle:0});
+      while(row!==end) {
+        const step=Math.sign(end-row);
+        row+=step;
+        path.push({cell:week[row],angle:step*90});
+      }
+    }
+    return path;
+  }
+  function clearSegment(cell) {
+    cell.classList.remove("snake","snake-head");
+    for(const name of ["--angle","--size","--strength"]) cell.style.removeProperty(name);
+  }
+  function tick() {
+    if (!route.length) route=snakePath();
+    const head=route[cursor++];
+    if (trail.length) trail[0].classList.remove("snake-head");
+    if (head) {
+      head.cell.classList.add("snake-head");
+      head.cell.style.setProperty("--angle",head.angle+"deg");
+      trail.unshift(head.cell);
+    }
+    if (trail.length>8 || (!head && trail.length)) clearSegment(trail.pop());
+    trail.forEach((cell,i)=>{
+      cell.classList.add("snake");
+      cell.style.setProperty("--size",1-i*.065);
+      cell.style.setProperty("--strength",1-i*.09);
+    });
+    if (!head && !trail.length) {
+      running=false;
+      syncSnake();
+    }
+  }
+  function syncSnake() {
+    clearInterval(snakeTimer);
+    snakeButton.toggleAttribute("data-playing",running);
+    snakeButton.querySelector("span").textContent=running ? "Pause snake" : cursor>route.length ? "Replay snake" : "Play snake";
+    if(running && inView && !document.hidden) snakeTimer=setInterval(tick,115);
+  }
+  function resetSnake() {
+    trail.forEach(clearSegment);
+    trail=[];
+    route=[];
+    cursor=0;
+    syncSnake();
+  }
+  snakeButton.onclick=()=>{
+    if (cursor>route.length) resetSnake();
+    running=!running;
+    syncSnake();
+  };
+  reduceMotion.addEventListener("change",()=>{
+    if (reduceMotion.matches) {running=false;resetSnake();}
+  });
+  document.addEventListener("visibilitychange",syncSnake);
+  new IntersectionObserver(([entry])=>{
+    inView=entry.intersectionRatio>=.5;
+    syncSnake();
+  },{threshold:.5}).observe(calendar);
 
   // Keep the chosen day clear of the sticky weekday labels.
   function reveal(cell) {
@@ -215,6 +307,7 @@
     summary.setAttribute("aria-label",period+", "+total+" "+plural(total)+", "+days.textContent);
     for(const button of years.children) button.setAttribute("aria-pressed",String(button.textContent===period));
     select(cells.find(cell=>cell.dataset.date===currentDate) || active.at(-1) || cells.at(-1),refocus);
+    resetSnake();
   }
 
   function periods() {
@@ -239,6 +332,7 @@
     }
   });
   scroller.addEventListener("scroll",()=>{
+    if (route.length) resetSnake();
     if (tip.hidden) return;
     const cell=document.activeElement;
     if (scroller.contains(cell) && cell.matches(".calendar-day")) {
@@ -272,6 +366,7 @@
       tip.hidden=true;
       hint.hidden=scroller.scrollWidth<=scroller.clientWidth;
       if(selected) reveal(selected);
+      resetSnake();
     }).observe(scroller);
   }
 

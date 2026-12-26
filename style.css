@@ -230,6 +230,15 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 #contributions .section-head {margin-bottom:clamp(22px,3.4svh,36px)}
 #contributions h2 {font-size:clamp(2.55rem,4.45vw,4rem)}
 #contributions .sub-link svg:first-child {width:20px;height:20px}
+#contributions .sub-link {padding:0 15px;min-height:46px;border:1px solid var(--strong);border-radius:10px;background:var(--surface)}
+#contributions .sub-link::after {display:none}
+#contributions .sub-link:hover {border-color:var(--accent)}
+#activity-view {
+  --gutter:clamp(14px,1.9vw,32px);
+  margin-inline:max(-4vw,-86px);padding:var(--gutter);
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 20px 40px -34px #02181888
+}
 .activity-bar,.calendar-foot,.activity-years,.activity-inspector,.scale {display:flex;align-items:center}
 .activity-bar,.calendar-foot {justify-content:space-between;gap:12px 24px;flex-wrap:wrap}
 .activity-bar {margin-bottom:25px}
@@ -262,15 +271,15 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 .day-label {position:absolute;z-index:4;pointer-events:none;max-width:100%;padding:6px 11px;border-radius:5px;background:var(--ink);color:var(--paper);box-shadow:0 4px 14px #04181933;font-size:.84rem;font-weight:580;line-height:1.45;transform:translateY(calc(-100% - 9px))}
 .activity-inspector button:disabled {opacity:.5;cursor:default}
 .calendar-band {
-  min-width:calc(41px + var(--weeks) * 14px);padding:4px 5px 6px 0;
+  min-width:calc(41px + var(--weeks) * 16px);padding:4px 5px 6px 0;
   display:grid;grid-template-columns:31px repeat(var(--weeks),minmax(0,1fr));
-  grid-template-rows:23px repeat(7,minmax(0,auto));gap:3px;
+  grid-template-rows:26px repeat(7,minmax(0,auto));gap:3px 2.5px;
   font-size:.78rem;font-weight:500;color:var(--muted);line-height:1
 }
 .calendar-band span {align-self:center;pointer-events:none}
 .calendar-band .month {width:max-content;color:var(--text);align-self:start;white-space:nowrap}
 .calendar-day,.scale i {background:var(--quiet);border-radius:3px}
-.calendar-day {display:block;width:100%;aspect-ratio:1;max-height:19px;min-height:10px;position:relative;transition:box-shadow .18s}
+.calendar-day {display:block;width:100%;aspect-ratio:1;max-height:24px;min-height:14px;position:relative;transition:box-shadow .18s}
 #contributions [data-level="1"] {background:var(--one)}
 #contributions [data-level="2"] {background:var(--two)}
 #contributions [data-level="3"] {background:var(--three)}
@@ -278,6 +287,28 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 .calendar-day[aria-pressed=true],.calendar-day:hover {box-shadow:0 0 0 1px var(--surface),0 0 0 2px var(--accent);z-index:1}
 .calendar-day:focus-visible {outline:2px solid var(--ink);outline-offset:2px;z-index:2}
 .calendar-foot {margin-top:24px;padding-top:15px;border-top:1px solid var(--line)}
+.snake-toggle {min-height:44px;gap:9px;padding:0 15px;border:1px solid var(--strong);border-radius:24px;font-size:.9rem;color:var(--accent)}
+.snake-toggle:hover {background:var(--panel);border-color:currentColor}
+.snake-toggle svg {width:19px;height:19px}
+.snake-toggle[data-playing] .snake-play,.snake-toggle:not([data-playing]) .snake-pause {display:none}
+.calendar-day.snake::after {
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:30%;
+  background:var(--accent);opacity:var(--strength);transform:scale(var(--size))
+}
+.calendar-day.snake-head::after {
+  inset:-1px;border-radius:38% 50% 50% 38%;box-shadow:0 0 0 1px var(--deep),0 0 8px var(--accent);
+  background:radial-gradient(circle at 65% 29%,var(--accent-ink) 10%,transparent 12%),
+    radial-gradient(circle at 65% 71%,var(--accent-ink) 10%,transparent 12%),var(--accent);
+  transform:rotate(var(--angle))
+}
+.calendar-day.snake:is(:hover,:focus-visible)::after {opacity:0}
+@media(max-width:1120px) {
+  #activity-view {margin-inline:-2.5vw}
+}
+@media(max-width:900px) {
+  .calendar-foot {gap:12px;justify-content:space-between}
+  .snake-toggle {padding-inline:11px;font-size:.84rem}
+}
 .activity-inspector {gap:10px}
 .activity-inspector button {min-width:40px;height:40px;border:1px solid var(--line);border-radius:50%;color:var(--accent)}
 .activity-inspector button:hover {border-color:currentColor}
@@ -295,15 +326,19 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
   .activity-summary strong {font-size:clamp(1.75rem,8.7vw,2.15rem)}
   .activity-summary span {margin-left:2vw;padding-left:2.5vw}
   .activity-years button {font-size:.9rem}
-  .calendar-band {min-width:calc(41px + var(--weeks) * 19px);font-size:.74rem;grid-template-rows:20px repeat(7,minmax(0,auto))}
-  .calendar-day {border-radius:2px;max-height:16px}
+  .calendar-band {min-width:calc(41px + var(--weeks) * 22px);font-size:.74rem;grid-template-rows:23px repeat(7,minmax(0,auto))}
+  .calendar-day {border-radius:3px;max-height:20px}
   .calendar-foot {margin-top:17px}
+  #contributions .sub-link {padding-inline:9px;gap:6px}
+  .activity-inspector {width:100%;justify-content:space-between;gap:4px}
+  .scale {font-size:.74rem;gap:3px}
+  .scale i {width:10px;height:10px}
+  .scale i:first-child {margin-left:1px}
+  .scale i:last-child {margin-right:1px}
 }
 @media(max-width:560px) {
   #contributions .section-head {margin-bottom:14px}
-  .activity-inspector {width:100%;justify-content:space-between;gap:4px}
   .activity-inspector output {min-width:0;font-size:.85rem}
-  .scale {margin-inline:auto}
   #contributions .sub-link span {display:none}
 }
 @media(forced-colors:active) {
@@ -365,7 +400,7 @@ dd {color:var(--text);line-height:1.5}
 .education::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(assets/contours.svg) right center / cover no-repeat;mask-image:linear-gradient(95deg,transparent 38%,black);opacity:.18}
 .academic-rule {height:1px;background:var(--line);flex:1;position:relative;margin-inline:8px}
 .academic-rule::before {content:"";position:absolute;top:50%;width:7px;height:7px;background:var(--accent);transform:translateY(-50%) rotate(45deg)}
-.academic-record {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.43fr);align-items:center;gap:5%}
+.academic-record {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.58fr);align-items:center;gap:4%;margin-right:max(-4vw,-86px)}
 .cohort,.location {display:flex;align-items:center;gap:10px}
 .cohort {color:var(--accent);text-transform:uppercase;letter-spacing:.16em;font-size:.79rem;font-weight:630}
 .cohort svg {width:30px;height:27px}
@@ -385,7 +420,7 @@ dd {color:var(--text);line-height:1.5}
 }
 .campus {position:relative;border:1px solid var(--strong);padding:7px;background:var(--paper);box-shadow:0 14px 34px -17px #020f0e60}
 .campus::after,.certificate-frame::after {content:"";position:absolute;inset:-1px;pointer-events:none;border:2px solid var(--accent);mask:linear-gradient(90deg,black 18px,transparent 18px calc(100% - 18px),black calc(100% - 18px)) intersect,linear-gradient(black 18px,transparent 18px calc(100% - 18px),black calc(100% - 18px))}
-.campus img {display:block;width:100%;height:auto;filter:saturate(.78) sepia(.10);transition:filter .6s var(--ease)}
+.campus img {display:block;width:100%;height:auto;aspect-ratio:2.1;object-fit:cover;object-position:95% center;filter:saturate(.78) sepia(.10);transition:filter .6s var(--ease)}
 .education:focus-within .campus img,.campus:hover img {filter:none}
 /* Hackathon participation */
 .hackathons .section-head {margin-bottom:clamp(26px,2.8vw,42px)}
@@ -826,7 +861,8 @@ dialog textarea {min-height:110px;resize:vertical}
   .preview {container-type:inline-size}
   .project-text h3 {font-size:clamp(1.75rem,3.9vw,2.25rem)}
   .project-text p[data-edit] {font-size:1rem}
-  .academic-record {grid-template-columns:minmax(0,1fr) minmax(0,1.17fr);gap:4%}
+  .academic-record {grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);margin-right:-2.5vw}
+  .campus img {aspect-ratio:1.92}
   .degree h3 {margin:15px 0 9px}
   .location {margin-top:15px}
   .section-head {margin-bottom:24px}
@@ -880,13 +916,13 @@ dialog textarea {min-height:110px;resize:vertical}
   .skill-list li {gap:6px}
   .skills > div {padding:19px 0}
   .tech {width:28px;height:28px}
-  .academic-record {grid-template-columns:minmax(0,1fr);gap:24px}
+  .academic-record {grid-template-columns:minmax(0,1fr);gap:24px;margin-right:0}
   .education .section-head {gap:16px;margin-bottom:26px}
   .academic-rule {margin-inline:0}
   .degree h3 {font-size:clamp(1.9rem,6.7vw,2.6rem)}
   .cohort {font-size:.73rem}
   .cohort svg {width:26px;height:24px}
-  .campus {padding:5px}
+  .campus {padding:5px;margin-inline:-2.5vw}
   footer .wrap {min-height:clamp(540px,80svh,750px)}
   .mountain-view {height:90%;object-position:60% center}
   .signature-seal {width:60px}
