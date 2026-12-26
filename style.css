@@ -246,8 +246,11 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 .activity-summary strong {font:475 2.65rem/1 var(--serif);color:var(--accent);letter-spacing:-.045em;vertical-align:-.09em;margin-right:5px}
 .activity-summary span {display:inline-block;margin-left:19px;padding-left:19px;border-left:1px solid var(--strong);line-height:1.1;color:var(--muted)}
 .activity-years {gap:24px;flex-wrap:wrap}
-.scroll-hint {display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:.82rem}
-.scroll-hint svg {width:19px;height:15px;color:var(--accent)}
+.month-scroll {display:flex;gap:4px}
+.month-scroll button {width:40px;height:40px;color:var(--accent);border:1px solid var(--strong);border-radius:50%}
+.month-scroll button:first-child svg {transform:rotate(180deg)}
+.month-scroll button:disabled {opacity:.45;cursor:default}
+.month-scroll button:enabled:hover {background:var(--panel);border-color:currentColor}
 @media(min-width:761px) {
   .activity-years {margin-left:auto}
 }
@@ -271,13 +274,18 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 .day-label {position:absolute;z-index:4;pointer-events:none;max-width:100%;padding:6px 11px;border-radius:5px;background:var(--ink);color:var(--paper);box-shadow:0 4px 14px #04181933;font-size:.84rem;font-weight:580;line-height:1.45;transform:translateY(calc(-100% - 9px))}
 .activity-inspector button:disabled {opacity:.5;cursor:default}
 .calendar-band {
-  min-width:calc(41px + var(--weeks) * 16px);padding:4px 5px 6px 0;
+  min-width:calc(36px + var(--weeks) * 27px);padding:4px 5px 6px 0;
   display:grid;grid-template-columns:31px repeat(var(--weeks),minmax(0,1fr));
-  grid-template-rows:26px repeat(7,minmax(0,auto));gap:3px 2.5px;
+  grid-template-rows:46px repeat(7,minmax(0,auto));gap:4px;
   font-size:.78rem;font-weight:500;color:var(--muted);line-height:1
 }
 .calendar-band span {align-self:center;pointer-events:none}
-.calendar-band .month {width:max-content;color:var(--text);align-self:start;white-space:nowrap}
+.calendar-band .month {
+  display:grid;place-items:center;align-self:start;height:38px;white-space:nowrap;
+  font-size:.94rem;font-weight:600;letter-spacing:.01em;color:var(--accent);
+  background:var(--panel);border:1px solid var(--line);border-radius:7px
+}
+.calendar-band .month span {position:sticky;left:38px;right:7px}
 .calendar-day,.scale i {background:var(--quiet);border-radius:3px}
 .calendar-day {display:block;width:100%;aspect-ratio:1;max-height:24px;min-height:14px;position:relative;transition:box-shadow .18s}
 #contributions [data-level="1"] {background:var(--one)}
@@ -326,8 +334,9 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
   .activity-summary strong {font-size:clamp(1.75rem,8.7vw,2.15rem)}
   .activity-summary span {margin-left:2vw;padding-left:2.5vw}
   .activity-years button {font-size:.9rem}
-  .calendar-band {min-width:calc(41px + var(--weeks) * 22px);font-size:.74rem;grid-template-rows:23px repeat(7,minmax(0,auto))}
-  .calendar-day {border-radius:3px;max-height:20px}
+  .calendar-band {min-width:calc(36px + var(--weeks) * 28px);font-size:.76rem}
+  .calendar-day {border-radius:4px}
+  .month-scroll {margin-left:auto}
   .calendar-foot {margin-top:17px}
   #contributions .sub-link {padding-inline:9px;gap:6px}
   .activity-inspector {width:100%;justify-content:space-between;gap:4px}

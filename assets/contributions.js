@@ -71,7 +71,10 @@
     <div class="activity-bar">
       <p class="activity-summary" role="status" aria-atomic="true"></p>
       <div class="activity-years" role="group" aria-label="Contribution period"></div>
-      <span class="scroll-hint" aria-hidden="true" hidden><svg viewBox="0 0 24 16"><path d="M2 8h20M7 3 2 8l5 5m10-10 5 5-5 5"/></svg>Scroll</span>
+      <div class="month-scroll" role="group" aria-label="Scroll calendar" hidden>
+        <button type="button" aria-label="Earlier months"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+        <button type="button" aria-label="Later months"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+      </div>
     </div>
     <p class="sr-only" id="calendar-help">Scroll horizontally for more months. Arrow keys move by day or week. Home and End move to the first and last date. Use the buttons below to visit active days.</p>
     <div class="calendar" role="group" aria-label="Daily contributions" aria-describedby="calendar-help">
@@ -96,7 +99,23 @@
   const years = view.querySelector(".activity-years");
   const calendar = view.querySelector(".calendar");
   const scroller = calendar.querySelector(".calendar-scroll");
-  const hint = view.querySelector(".scroll-hint");
+  const monthScroll=view.querySelector(".month-scroll");
+  const [earlier,later]=monthScroll.querySelectorAll("button");
+  function updateMonthScroll() {
+    const limit=scroller.scrollWidth-scroller.clientWidth;
+    monthScroll.hidden=limit<=1;
+    earlier.disabled=scroller.scrollLeft<=1;
+    later.disabled=scroller.scrollLeft>=limit-1;
+  }
+  function moveMonth(direction) {
+    const months=scroller.querySelectorAll(".month");
+    const start=months[0].getBoundingClientRect().left+scroller.scrollLeft;
+    const offsets=Array.from(months,m=>m.getBoundingClientRect().left-start);
+    const offset=direction<0 ? offsets.findLast(x=>x< -2) : offsets.find(x=>x>2);
+    scroller.scrollBy({left:offset ?? direction*scroller.clientWidth,behavior:reduceMotion.matches?"instant":"smooth"});
+  }
+  earlier.onclick=()=>moveMonth(-1);
+  later.onclick=()=>moveMonth(1);
   // Hide partial month names where they slide beneath the fixed weekday axis.
   const monthVisibility = new IntersectionObserver(entries=>{
     for (const entry of entries) {
@@ -272,8 +291,12 @@
         const marker=document.createElement("span");
         marker.className="month";
         marker.ariaHidden="true";
-        marker.textContent=month.format(t)+((date.getUTCMonth()===0 || t===from) ? " ’"+String(date.getUTCFullYear()).slice(2) : "");
-        marker.style.gridArea="1 / "+week+" / 2 / -1";
+        const title=document.createElement("span");
+        title.textContent=month.format(t)+((date.getUTCMonth()===0 || t===from) ? " ’"+String(date.getUTCFullYear()).slice(2) : "");
+        marker.append(title);
+        const nextMonth=Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+1,1);
+        const stop=nextMonth===lastMonth ? -1 : Math.floor((nextMonth-sunday)/(day*7))+2;
+        marker.style.gridArea="1 / "+week+" / 2 / "+stop;
         band.append(marker);
       }
       if(t<start) continue;
@@ -296,8 +319,7 @@
     tip.hidden=true;
     monthVisibility.disconnect();
     scroller.replaceChildren(band);
-    for (const marker of band.querySelectorAll(".month")) monthVisibility.observe(marker);
-    hint.hidden=scroller.scrollWidth<=scroller.clientWidth;
+    for (const title of band.querySelectorAll(".month span")) monthVisibility.observe(title);
     if (!keepDate) scroller.scrollLeft=scroller.scrollWidth;
     const number=document.createElement("strong");
     number.textContent=total.toLocaleString("en-US");
@@ -307,6 +329,7 @@
     summary.setAttribute("aria-label",period+", "+total+" "+plural(total)+", "+days.textContent);
     for(const button of years.children) button.setAttribute("aria-pressed",String(button.textContent===period));
     select(cells.find(cell=>cell.dataset.date===currentDate) || active.at(-1) || cells.at(-1),refocus);
+    updateMonthScroll();
     resetSnake();
   }
 
@@ -332,6 +355,7 @@
     }
   });
   scroller.addEventListener("scroll",()=>{
+    updateMonthScroll();
     if (route.length) resetSnake();
     if (tip.hidden) return;
     const cell=document.activeElement;
@@ -364,8 +388,8 @@
   if ("ResizeObserver" in window) {
     new ResizeObserver(()=>{
       tip.hidden=true;
-      hint.hidden=scroller.scrollWidth<=scroller.clientWidth;
       if(selected) reveal(selected);
+      updateMonthScroll();
       resetSnake();
     }).observe(scroller);
   }
