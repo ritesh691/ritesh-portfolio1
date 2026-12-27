@@ -165,7 +165,7 @@ nav a[aria-current] {color:var(--accent)}
 nav::after {pointer-events:none;content:"";position:absolute;height:2px;background:var(--accent);width:var(--tab-size,0);bottom:1px;left:0;transform:translateX(var(--tab-left,0));transition:width .35s var(--ease),transform .45s var(--ease)}
 .reading-progress {position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0));pointer-events:none}
 .utility {gap:23px}
-#music-toggle {position:relative;width:38px;height:38px;flex:none;border:1px solid var(--strong);border-radius:50%;color:var(--accent)}
+#music-toggle {position:relative;width:60px;height:38px;flex:none;border:1px solid var(--strong);border-radius:20px;color:var(--accent)}
 #music-toggle::after {
   content:attr(aria-label);position:absolute;left:50%;top:calc(100% + 10px);z-index:2;
   transform:translateX(-50%);padding:6px 11px;white-space:nowrap;pointer-events:none;
@@ -177,9 +177,9 @@ nav::after {pointer-events:none;content:"";position:absolute;height:2px;backgrou
 @media (hover:hover) {
   #music-toggle:hover::after {opacity:1;visibility:visible}
 }
-#music-toggle svg {width:16px;height:16px}
+#music-toggle svg {width:38px;height:20px}
 #music-toggle .play {fill:currentColor;stroke-width:1}
-#music-toggle .pause {stroke-width:4;stroke-linecap:butt}
+#music-toggle .pause {stroke-width:3;stroke-linecap:round}
 #music-toggle:not(.playing) .pause,#music-toggle.playing .play {display:none}
 #music-toggle:hover {background:var(--accent);color:var(--accent-ink)}
 @media (max-width:1040px) and (min-width:761px) {
@@ -188,6 +188,12 @@ nav::after {pointer-events:none;content:"";position:absolute;height:2px;backgrou
 }
 @media (max-width:420px) {
   .bar:has(#music-toggle:not([hidden])) .utility {gap:8px}
+}
+@media (max-width:354px), (min-width:761px) and (max-width:795px) {
+  .bar:has(#music-toggle:not([hidden])) .social {width:36px;justify-content:center;font-size:0;gap:0}
+}
+@media (max-width:340px) {
+  .bar nav a {font-size:.70rem}
 }
 .social {gap:9px}
 .social svg {width:18px;height:18px}

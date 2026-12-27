@@ -162,7 +162,10 @@ function setupMusic() {
   toggle.addEventListener("click",async () => {
     cancelStartup();
     if (!audio.paused) return audio.pause();
-    try { await audio.play(); }
+    try {
+      audio.currentTime = 0;
+      await audio.play();
+    }
     catch (error) {
       if (error.name === "NotSupportedError") hideMusic();
       else syncMusic();
