@@ -105,7 +105,7 @@ main:focus,h3[tabindex]:focus {outline:0}
 }
 .opening::before,.opening::after {
   content:"";position:absolute;inset:0 50% 0 0;z-index:-1;
-  background:linear-gradient(var(--sky),var(--air) 57%,#ffebd7 70%,var(--sunset));
+  background:linear-gradient(var(--sky),var(--air) 78%,#edf1ef 90%,var(--apricot) 96%,var(--sunset));
   border-right:1px solid;
   border-image:linear-gradient(transparent 3%,var(--strong) 30%,transparent 48% 74%,var(--line) 93%,transparent) 1;
   animation:open-cover .61s 1.32s cubic-bezier(.73,0,.19,1) both
@@ -220,17 +220,17 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
   border-image:linear-gradient(to right,transparent var(--inset),var(--line) var(--inset) calc(100% - var(--inset)),transparent 0) 1
 }
 .section-head {gap:24px;flex-wrap:wrap;margin-bottom:38px}
-/* The horizon sits at 70%. Mirror adjacent skies to avoid hard colour seams. */
+/* Keep the sunset to the final tenth of the sky. Mirror the gradient across each seam. */
 main {overflow:clip}
 :where(main > section,.profile-pages > section) {
   position:relative;isolation:isolate;
   --direction:to bottom;
-  --haze:63%;
-  --daylight:radial-gradient(ellipse 72% 29% at var(--sun-x,24%) var(--haze),#fff7e980,transparent),
-    linear-gradient(var(--direction),var(--sky),var(--air) 54%,#e1e9e9 64%,#ffdfc2 70%,var(--apricot) 82%,var(--sunset))
+  --haze:79%;
+  --daylight:radial-gradient(ellipse 72% 20% at var(--sun-x,24%) var(--haze),#f4faff80,transparent),
+    linear-gradient(var(--direction),var(--sky),var(--air) 70%,#d9ecf4 84%,#f3f1e9 90%,var(--apricot) 96%,var(--sunset))
 }
 .about,.toolkit,.education,.expo,.contact-content {
-  --direction:to top;--haze:37%;--sun-x:78%
+  --direction:to top;--haze:21%;--sun-x:78%
 }
 main > section:not(.wrap) {background:var(--daylight)}
 /* Centred text columns still need an edge-to-edge sky. */
