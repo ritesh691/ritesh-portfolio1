@@ -106,6 +106,7 @@ if (location.protocol === "file:") {
     page.querySelector('meta[name="theme-color"]').content = "#071f20";
     page.querySelector("#copy").hidden = true;
     page.querySelector("#theme").hidden = true;
+    page.querySelector("#music-toggle").hidden = true;
     page.querySelector("#theme").setAttribute("aria-pressed","false");
     page.querySelectorAll("nav a").forEach(a => a.removeAttribute("aria-current"));
     page.querySelector('nav a[href="#top"]').setAttribute("aria-current","location");
@@ -121,6 +122,60 @@ if (location.protocol === "file:") {
     setTimeout(() => URL.revokeObjectURL(link.href), 30000);
   };
 }
+
+// Keep the player out of the header until the optional local track is available.
+function setupMusic() {
+  const audio = document.querySelector("#portfolio-music");
+  const toggle = document.querySelector("#music-toggle");
+  audio.volume = .25;
+  const startup = new AbortController();
+  const cancelStartup = () => startup.abort();
+  // A fresh browser may require a user gesture. Never restart after a manual pause.
+  function startMusic(event) {
+    if (document.hidden || startup.signal.aborted || toggle.contains(event?.target)) return;
+    if (event?.type === "keydown" && (event.repeat || !["Enter"," "].includes(event.key))) return;
+    audio.play().catch(error => {
+      if (error.name !== "NotAllowedError") cancelStartup();
+      syncMusic();
+    });
+  }
+  for (const type of ["click","keydown","visibilitychange"]) {
+    document.addEventListener(type,startMusic,{signal:startup.signal,capture:true});
+  }
+  audio.addEventListener("playing",cancelStartup,{once:true});
+  function syncMusic() {
+    const playing = !audio.paused && !audio.ended;
+    const label = playing ? "Pause music" : "Play music";
+    toggle.classList.toggle("playing",playing);
+    toggle.setAttribute("aria-label",label);
+  }
+  function hideMusic() {
+    cancelStartup();
+    toggle.hidden = true;
+  }
+  audio.addEventListener("loadedmetadata",() => {
+    syncMusic();
+    toggle.hidden = false;
+  });
+  audio.addEventListener("error",hideMusic,true);
+  for (const event of ["play","pause","ended"]) audio.addEventListener(event,syncMusic);
+  toggle.addEventListener("click",async () => {
+    cancelStartup();
+    if (!audio.paused) return audio.pause();
+    try { await audio.play(); }
+    catch (error) {
+      if (error.name === "NotSupportedError") hideMusic();
+      else syncMusic();
+    }
+  });
+  window.addEventListener("pagehide",() => { cancelStartup(); audio.pause(); });
+  if (audio.readyState >= HTMLMediaElement.HAVE_METADATA) {
+    syncMusic();
+    toggle.hidden = false;
+  }
+  startMusic();
+}
+setupMusic();
 
 // Store the theme on this device. A new visitor starts with the night palette.
 const theme = document.querySelector("#theme");
@@ -148,13 +203,12 @@ theme.onclick = () => {
   try { localStorage.setItem("rp-portfolio-theme",dark ? "dark" : "light"); } catch {}
 };
 
-// Leave scrolling to the browser. The active link follows the reading position.
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const ease = "cubic-bezier(.2,.75,.22,1)";
 const transitions = new Set();
-function glide(node,frames,duration=460,delay=0) {
+function glide(node,frames,duration=460,delay=0,easing=ease) {
   if (!node || reducedMotion.matches || !node.animate) return;
-  const animation = node.animate(frames,{duration,delay,easing:ease,fill:"backwards"});
+  const animation = node.animate(frames,{duration,delay,easing,fill:"backwards"});
   transitions.add(animation);
   const release = () => transitions.delete(animation);
   animation.onfinish = animation.oncancel = release;
@@ -164,6 +218,42 @@ function rise(element,delay=0,amount=18) {
   glide(element,[{transform:"translateY("+amount+"px)",opacity:.68},
                  {transform:"translateY(0)",opacity:1}],620,delay);
 }
+// Trace the autograph once on arrival, then only on request.
+const signatureButton = document.querySelector(".replay-signature");
+if (signatureButton && signatureButton.animate) {
+  const syncReplay = () => { signatureButton.disabled = reducedMotion.matches; };
+  syncReplay();
+  reducedMotion.addEventListener("change",syncReplay);
+  function signName() {
+    if (signatureButton.disabled) return;
+    const strokes = signatureButton.querySelector("#signature-strokes");
+    // Keep the complete name legible beneath the moving pen.
+    strokes.getAnimations().forEach(animation => animation.cancel());
+    strokes.nextElementSibling?.remove();
+    const pen = strokes.cloneNode(true);
+    pen.removeAttribute("id");
+    strokes.after(pen);
+    let delay = 0;
+    for (const stroke of pen.querySelectorAll("path")) {
+      const duration = stroke.getTotalLength() * .53;
+      glide(stroke,{strokeDasharray:["1","1"],strokeDashoffset:["1","0"]},duration,delay,"linear");
+      delay += duration;
+    }
+    const trace = glide(strokes,[{opacity:.46},{opacity:.46}],delay);
+    trace.finished.then(() => pen.remove(), () => pen.remove());
+  }
+  signatureButton.addEventListener("click",signName);
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < .65) return;
+      observer.disconnect();
+      signName();
+    },{threshold:.65});
+    observer.observe(signatureButton);
+  }
+}
+
+// Leave scrolling to the browser. The active link follows the reading position.
 const nav = document.querySelector("nav");
 const progress = document.querySelector(".reading-progress");
 const cover = document.querySelector(".portrait");
@@ -384,11 +474,7 @@ function setupExpoStrip() {
   const toggle=controls.querySelector(".expo-toggle");
   const interval=10000;
   const duration=interval*frames.length;
-  const music=document.querySelector("#summit-music");
-  music.volume=0.42;
-  const sound=controls.querySelector(".music-toggle");
   let paused=reducedMotion.matches;
-  let musicEnabled=false;
   let visible=false;
   let touch=null;
   let stepAnimation=0;
@@ -409,19 +495,10 @@ function setupExpoStrip() {
     button.toggleAttribute("data-paused",stopped);
     button.querySelector("path").setAttribute("d",stopped ? "M6 3 21 12 6 21Z" : "M7 5v14M17 5v14");
     button.setAttribute("aria-label",label);
-    if (button===sound) sound.querySelector("span").textContent=label;
-    else button.title=label;
+    button.title=label;
   }
   function sync() {
     const active=visible && !document.hidden && !viewer.open;
-    if (!active || !musicEnabled) music.pause();
-    else if (music.paused) {
-      music.play().catch(error=>{
-        if (error.name==="AbortError" || !musicEnabled) return;
-        musicEnabled=false;
-        showPlayback(sound,true,"Retry music");
-      });
-    }
     const play=active && !paused && !touch && !stepAnimation && !strip.querySelector("a:focus-visible");
     for (const track of tracks) {
       if (play) track.play();
@@ -433,11 +510,6 @@ function setupExpoStrip() {
     showPlayback(toggle,paused,paused ? "Play gallery" : "Pause gallery");
     sync();
   }
-  sound.onclick=()=>{
-    musicEnabled=!musicEnabled;
-    showPlayback(sound,!musicEnabled,musicEnabled ? "Pause music" : "Play music");
-    sync();
-  };
   function seek(time) {
     const position=((time%duration)+duration)%duration;
     for (const track of tracks) track.currentTime=position;
@@ -493,7 +565,6 @@ function setupExpoStrip() {
     if (!entry.isIntersecting) return;
     preload.disconnect();
     frames.forEach(frame=>{frame.querySelector("img").loading="eager";});
-    music.preload="auto";
   },{rootMargin:"900px 0px"});
   preload.observe(section);
   const observer=new IntersectionObserver(entries=>{
@@ -505,7 +576,6 @@ function setupExpoStrip() {
   window.addEventListener("pageshow",event=>{
     if (event.persisted) {observer.unobserve(section);observer.observe(section);}
   });
-  showPlayback(sound,true,"Play music");
   setPaused(paused);
 }
 setupExpoStrip();
@@ -662,6 +732,63 @@ categories.forEach((category, index) => {
 });
 filters.hidden = false;
 
+// Render the gradient on a non-interactive layer. Generated text keeps project
+// titles, the editor, text selection and screen readers on the original heading.
+const headingSelector = "h1,h2,h3,h4,h5,h6,.replay-signature,.contact-intro > p";
+let fluidTarget = null;
+function clearFluid() {
+  if (!fluidTarget) return;
+  const layer = fluidTarget.querySelector(".fluid-ink");
+  fluidTarget.classList.remove("fluid-heading");
+  layer?.remove();
+  fluidTarget = null;
+}
+function followHeading(event) {
+  if (reducedMotion.matches) return;
+  const heading = event.target.closest(headingSelector);
+  const target = heading?.querySelector("button") || heading;
+  if (fluidTarget !== target) clearFluid();
+  if (!target) return;
+  const bounds = target.getBoundingClientRect();
+  let layer = target.querySelector(".fluid-ink");
+  if (!layer && target === signatureButton) {
+    layer = target.querySelector(".autograph").cloneNode(false);
+    layer.classList.add("fluid-ink");
+    const highlight = document.createElementNS("http://www.w3.org/2000/svg","use");
+    highlight.setAttribute("href","#signature-strokes");
+    layer.append(highlight);
+  } else if (!layer) {
+    layer = document.createElement("i");
+    layer.className = "fluid-ink";
+    layer.setAttribute("aria-hidden","true");
+    for (const node of target.childNodes) {
+      const part = document.createElement(node.matches?.("em,span") ? node.localName : "i");
+      part.dataset.ink = node.textContent;
+      layer.append(part);
+    }
+  }
+  layer.style.setProperty("--fluid-x",event.clientX - bounds.left + "px");
+  layer.style.setProperty("--fluid-y",event.clientY - bounds.top + "px");
+  if (!layer.isConnected) {
+    target.classList.add("fluid-heading");
+    fluidTarget = target;
+    target.append(layer);
+    glide(layer,[{opacity:0},{opacity:1}],180);
+  }
+}
+if (CSS.supports("mask-image","radial-gradient(black,transparent)")) {
+  document.addEventListener("pointermove",followHeading);
+  document.addEventListener("pointerdown",followHeading);
+}
+document.addEventListener("pointerup",event => {
+  if (event.pointerType !== "mouse") clearFluid();
+});
+document.addEventListener("pointercancel",clearFluid);
+document.documentElement.addEventListener("pointerleave",clearFluid);
+window.addEventListener("blur",clearFluid);
+window.addEventListener("scroll",clearFluid,{passive:true});
+reducedMotion.addEventListener("change",clearFluid);
+
 // The native cursor handles the hit point. The decorative ring never captures input.
 const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 const ring = document.createElement("div");
@@ -683,13 +810,17 @@ function resetPointer() {
   frame=0;
 }
 document.addEventListener("pointermove",event => {
-  if (!motion.matches || event.pointerType !== "mouse" || document.querySelector("dialog[open]") || event.target.closest("input,textarea,[contenteditable],.calendar-day")) {
+  if (!motion.matches || event.pointerType !== "mouse" || event.target.closest("input,textarea,[contenteditable],.calendar-day")) {
     if (ring.classList.contains("visible")) resetPointer();
     return;
   }
   aimX=event.clientX;
   aimY=event.clientY;
   if (!ring.classList.contains("visible")) { x=aimX; y=aimY; }
+  if (event.target.closest("dialog")) {
+    ring.classList.remove("visible");
+    return;
+  }
   ring.classList.add("visible");
   ring.classList.toggle("over",!!event.target.closest("a,button"));
   const target=event.target.closest(".preview");

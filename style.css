@@ -72,6 +72,28 @@ html {scroll-behavior:smooth;scroll-padding-top:var(--header)}
 body {margin:0;color:var(--ink);background:var(--paper);font:440 16px/1.55 var(--sans);letter-spacing:-.012em}
 h1,h2,h3,h4,p,dl,dd,ul {margin:0}
 h1,h2,h3 {font:445 1rem/1.04 var(--serif);letter-spacing:-.031em}
+/* Only the extra ink follows the pointer. The real text always stays solid. */
+@property --fluid-x {syntax:"<length>";inherits:false;initial-value:0px}
+@property --fluid-y {syntax:"<length>";inherits:false;initial-value:0px}
+.fluid-heading {position:relative}
+.fluid-ink {
+  /* Space beyond the line box for tall letters and italic flourishes. */
+  position:absolute;inset:-.28em -.12em;pointer-events:none;user-select:none;
+  font:inherit;padding:.28em .12em;text-wrap:inherit;
+  -webkit-text-stroke:.026em currentColor;
+  text-shadow:0 0 .16em color-mix(in srgb,currentColor 32%,transparent);
+  mask-image:radial-gradient(ellipse max(1.55em,64px) max(1.1em,34px)
+    at calc(var(--fluid-x) + .12em) calc(var(--fluid-y) + .28em),black 22%,transparent 100%);
+  transition:--fluid-x .24s var(--ease),--fluid-y .24s var(--ease);
+}
+.fluid-ink > i {font:inherit}
+.certificate-row h3 .fluid-ink {padding-top:.43em}
+.fluid-ink > [data-ink]::before {content:attr(data-ink)}
+.role .fluid-ink,button .fluid-ink {display:flex;align-items:center}
+.role .fluid-ink {justify-content:center}
+@media (prefers-reduced-motion:reduce),(forced-colors:active),print {
+  .fluid-ink {display:none!important}
+}
 h2 {font-size:clamp(3rem,5.15vw,4.9rem)}
 h3 {font-size:clamp(2.35rem,4.1vw,3.85rem)}
 em {font-weight:395;color:var(--accent)}
@@ -143,6 +165,30 @@ nav a[aria-current] {color:var(--accent)}
 nav::after {pointer-events:none;content:"";position:absolute;height:2px;background:var(--accent);width:var(--tab-size,0);bottom:1px;left:0;transform:translateX(var(--tab-left,0));transition:width .35s var(--ease),transform .45s var(--ease)}
 .reading-progress {position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent);transform-origin:left;transform:scaleX(var(--progress,0));pointer-events:none}
 .utility {gap:23px}
+#music-toggle {position:relative;width:38px;height:38px;flex:none;border:1px solid var(--strong);border-radius:50%;color:var(--accent)}
+#music-toggle::after {
+  content:attr(aria-label);position:absolute;left:50%;top:calc(100% + 10px);z-index:2;
+  transform:translateX(-50%);padding:6px 11px;white-space:nowrap;pointer-events:none;
+  font:600 .8rem/1.4 var(--sans);color:var(--ink);background:var(--deep);
+  border:1px solid var(--strong);border-radius:8px;box-shadow:0 4px 14px #0002;
+  opacity:0;visibility:hidden;transition:opacity .14s ease;
+}
+#music-toggle:focus-visible::after {opacity:1;visibility:visible}
+@media (hover:hover) {
+  #music-toggle:hover::after {opacity:1;visibility:visible}
+}
+#music-toggle svg {width:16px;height:16px}
+#music-toggle .play {fill:currentColor;stroke-width:1}
+#music-toggle .pause {stroke-width:4;stroke-linecap:butt}
+#music-toggle:not(.playing) .pause,#music-toggle.playing .play {display:none}
+#music-toggle:hover {background:var(--accent);color:var(--accent-ink)}
+@media (max-width:1040px) and (min-width:761px) {
+  .bar:has(#music-toggle:not([hidden])) .utility {gap:8px}
+  .bar:has(#music-toggle:not([hidden])) nav {gap:clamp(7px,1.1vw,12px)}
+}
+@media (max-width:420px) {
+  .bar:has(#music-toggle:not([hidden])) .utility {gap:8px}
+}
 .social {gap:9px}
 .social svg {width:18px;height:18px}
 .social:first-child {color:var(--accent)}
@@ -497,6 +543,7 @@ dd {color:var(--text);line-height:1.5}
 .certificate-link::before {content:"";position:absolute;inset:0 0 auto;aspect-ratio:var(--ratio)}
 .certificate-entry:has(.certificate-link:is(:hover,:focus-visible)) .certificate-frame {border-color:var(--accent)}
 .organizer {color:var(--text);font-size:clamp(.95rem,1.25vw,1.1rem);line-height:1.55;text-wrap:pretty}
+.event-details {display:flex;flex-wrap:wrap;column-gap:22px}
 .event-note {display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.92rem;margin-top:13px}
 .event-note svg {color:var(--accent);width:18px;height:18px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
@@ -586,9 +633,7 @@ dd {color:var(--text);line-height:1.5}
 .expo-controls {display:flex;gap:clamp(6px,1vw,10px);align-items:center;flex-shrink:0}
 .expo-controls button {width:44px;height:44px;border-radius:50%;border:1px solid var(--rim);color:var(--accent)}
 .expo-controls button:hover {border-color:var(--accent);background:var(--panel)}
-.expo-controls .music-toggle {width:auto;min-width:144px;padding:0 14px;border-radius:24px;font-size:.9rem;font-weight:650;background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.expo-controls .music-toggle:hover {background:var(--ink)}
-.expo-controls :is(.expo-toggle,.music-toggle) svg {width:16px;height:16px;stroke-width:3.4;stroke-linecap:butt}
+.expo-controls .expo-toggle svg {width:16px;height:16px;stroke-width:3.4;stroke-linecap:butt}
 .expo-controls button[data-paused] svg {stroke-width:1;fill:currentColor}
 .expo-back svg {transform:rotate(180deg)}
 .expo-gallery {
@@ -633,7 +678,6 @@ dd {color:var(--text);line-height:1.5}
 @media(max-width:760px) {
   .expo-overview {align-items:flex-start;flex-direction:column}
   .expo-controls {flex-wrap:wrap;max-width:100%}
-  .expo-controls .music-toggle {min-width:128px;padding:0 9px;font-size:.86rem}
   .expo .academic-rule {display:none}
   .expo .section-head {flex-direction:column-reverse;align-items:flex-start}
   .expo h2 {font-size:clamp(1.9rem,8.5vw,3rem)}
@@ -799,9 +843,18 @@ footer::before {
   mask-image:linear-gradient(transparent 5%,#0002 23%,#000 42% 62%,transparent 100%)
 }
 footer .wrap {flex-direction:column;min-height:clamp(590px,87svh,950px);padding-top:clamp(30px,5svh,60px)}
-.signature {text-align:center;margin-bottom:clamp(155px,24svh,320px)}
+.signature {text-align:center;margin-bottom:clamp(155px,24svh,320px);width:min(100%,64vw,102svh,1050px)}
 .signature-seal {display:block;margin:auto;width:clamp(58px,9svh,90px);height:auto;color:var(--accent);--paper:var(--deep)}
-.signature p {font:430 clamp(3rem,min(10.4vw,15svh),10rem)/1 var(--serif);letter-spacing:-.05em;word-spacing:.04em;margin:clamp(18px,3svh,32px) 0 5px}
+.replay-signature {display:block;width:100%;margin:clamp(16px,2.8svh,32px) 0 12px;cursor:pointer}
+.replay-signature:disabled {cursor:default;opacity:1}
+.autograph {width:100%;height:auto;display:block;stroke-width:4.8;color:var(--ink)}
+.autograph .surname {color:var(--accent)}
+.autograph .flourish {stroke-width:2.6}
+.replay-signature .fluid-ink {
+  inset:0;padding:0;display:block;stroke-width:8;
+  mask-image:radial-gradient(ellipse 22% 90% at var(--fluid-x) var(--fluid-y),black 20%,transparent);
+  filter:drop-shadow(0 0 3px color-mix(in srgb,var(--accent) 36%,transparent))
+}
 .signature span {display:flex;justify-content:center;align-items:center;gap:16px;text-transform:uppercase;color:var(--ink);font-size:clamp(.65rem,1vw,.78rem);letter-spacing:.26em;font-weight:550}
 .signature span::before,.signature span::after {content:"";background:linear-gradient(90deg,transparent,var(--accent));width:clamp(24px,6vw,90px);height:1px}
 .signature span::after {transform:rotate(180deg)}
@@ -831,7 +884,7 @@ footer .wrap {flex-direction:column;min-height:clamp(590px,87svh,950px);padding-
 }
 .footer-base {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;width:100%;margin-top:clamp(16px,3.5svh,40px);padding:12px 0 max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
 .back-top svg {width:1.9rem;height:1.9rem;padding:6px;border:1px solid var(--strong);border-radius:50%;color:var(--accent)}
-.byline {color:var(--text);font-size:.89rem}
+.byline {color:var(--ink);font-size:.82rem;font-weight:550;letter-spacing:.04em}
 footer a,footer .local {min-height:44px;font-size:.88rem}
 footer .local {border:1px solid var(--strong);border-radius:4px;padding:0 16px}
 /* The detail viewer and the offline editor use native modal dialogs. */
@@ -983,7 +1036,8 @@ dialog textarea {min-height:110px;resize:vertical}
   footer .wrap {min-height:clamp(540px,80svh,750px)}
   .mountain-view {height:90%;object-position:60% center}
   .signature-seal {width:60px}
-  .signature p {font-size:clamp(2.85rem,13.5vw,5.6rem)}
+  .signature {width:100%}
+  .autograph {stroke-width:5.8}
   .footer-dock {padding:6px 10px;gap:4px}
   .footer-dock .footer-theme {margin-left:8px}
   .footer-theme::before {left:-7px}

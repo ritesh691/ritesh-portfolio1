@@ -11,13 +11,15 @@ The home page links to the [downloadable résumé](assets/Ritesh-Prasad-Resume.p
 
 ## Explore
 
+The header music button uses `assets/audio/ishq-jalakar.mp3`. The page requests playback at 25% volume when opened. If the browser blocks autoplay, a click, tap, Enter or Space can start playback. The header button pauses or resumes the track. It stays hidden if the file is unavailable.
+
 All three projects appear together, with direct links to the code and setup instructions or demo. Select a preview, title or Project notes for more detail. Inside the dialog, use the Left and Right arrow keys to switch projects and Escape to close.
 
 Each skill has an icon beside its name. On first view the icons drop into an envelope sealed with the RP monogram. Use **Replay animation** or pick a skills category to see the matching icons fall again. Reduced motion keeps the envelope closed and disables replay and cursor effects. The theme switch remembers your preference on this device. The introduction, gallery and section transitions, pointer ring and subtle portrait motion respect your reduced-motion setting.
 
 ## AI Summit 2026 Expo
 
-The visitor gallery follows Hackathon Experience. Eleven photos move in one continuous row, starting with the flags portrait. The gallery starts paused for visitors who prefer reduced motion. Use the round pause or play button to control the photos independently of **Play music** and **Pause music**. The instrumental loop starts only on request. Both pause while the section is off screen, the tab is hidden or the photo viewer is open. The arrows also work while paused. Only the flags, venue and conference stage photos have legible timestamps. Select a photo for the full image and caption, use the arrow keys to browse, and press Escape to close.
+The visitor gallery follows Hackathon Experience. Eleven photos move in one continuous row, starting with the flags portrait. The gallery starts paused for visitors who prefer reduced motion. The middle control between the arrows pauses or resumes the photos. The arrows work while paused. The gallery pauses off screen, in a hidden tab or while the photo viewer is open. Only the flags, venue and conference stage photos have legible timestamps. Select a photo for the full image and caption, use the arrow keys to browse, and press Escape to close.
 
 ## Hackathons & Certifications
 

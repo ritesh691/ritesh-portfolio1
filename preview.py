@@ -41,7 +41,7 @@ class Preview(BaseHTTPRequestHandler):
         if self.headers.get("Host") != self.server.authority:
             return self.respond(403)
         name = urlsplit(self.path).path.removeprefix("/") or "index.html"
-        if name not in ("index.html", "script.js", "style.css") and not re.fullmatch(
+        if name not in ("index.html", "script.js", "style.css", "assets/audio/ishq-jalakar.mp3") and not re.fullmatch(
             r"assets/[\w-]+\.(?:css|js|svg|png|jpe?g|ttf|pdf|txt|mp3)", name
         ):
             return self.respond(404)
