@@ -36,6 +36,37 @@
   --line:#0b2c292e;
   --strong:#0b2c2960;
 }
+/* Sky tones sampled above the alpine ridge. The footer retains its own colours. */
+:where(header,.opening,main,dialog) {
+  --paper:#03212d;
+  --deep:#041d22;
+  --surface:#073044;
+  --panel:#10465e;
+  --sky:#084258;
+  --haze:#25586f;
+  --mist:#85bcd64d;
+  --ink:#faf9f2;
+  --text:#dfedf4;
+  --muted:#c9deea;
+  --line:#ceebff36;
+  --strong:#c4e2f470;
+  color:var(--ink)
+}
+[data-theme=light] :where(header,.opening,main,dialog) {
+  --paper:#eef7fc;
+  --deep:#e2f1f8;
+  --surface:#f8fcff;
+  --panel:#d5eaf6;
+  --sky:#b3def5;
+  --haze:#91c8e7;
+  --mist:#f5fbff8c;
+  --ink:#092639;
+  --text:#16374a;
+  --muted:#22465b;
+  --accent:#6e4211;
+  --line:#123d5736;
+  --strong:#123d5775
+}
 * {box-sizing:border-box}
 html {scroll-behavior:smooth;scroll-padding-top:var(--header)}
 body {margin:0;color:var(--ink);background:var(--paper);font:440 16px/1.55 var(--sans);letter-spacing:-.012em}
@@ -64,7 +95,7 @@ main:focus,h3[tabindex]:focus {outline:0}
 }
 .opening::before,.opening::after {
   content:"";position:absolute;inset:0 50% 0 0;z-index:-1;
-  background:radial-gradient(ellipse at 100% 46%,var(--panel),var(--paper) 62%,var(--deep));
+  background:linear-gradient(var(--deep),var(--sky) 58%,var(--haze));
   border-right:1px solid;
   border-image:linear-gradient(transparent 3%,var(--strong) 30%,transparent 48% 74%,var(--line) 93%,transparent) 1;
   animation:open-cover .61s 1.32s cubic-bezier(.73,0,.19,1) both
@@ -121,13 +152,15 @@ nav::after {pointer-events:none;content:"";position:absolute;height:2px;backgrou
 #theme[aria-pressed=false] .sun,#theme[aria-pressed=true] .moon {display:none}
 #theme:hover,#copy:hover,#close:hover,#certificate-close:hover {color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 /* Cover photograph and type */
-.hero {isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at 26% 42%,#16454088,transparent 65%),var(--paper)}
-[data-theme=light] .hero {background:radial-gradient(ellipse at 26% 42%,#fffdf6,transparent 74%),var(--paper)}
-.portrait,.portrait::after,.engraved {position:absolute;inset:0;pointer-events:none}
-.portrait {z-index:-2;overflow:hidden;mask-image:linear-gradient(90deg,transparent 29%,#0001 37%,#0009 55%,black 71%)}
+.hero {isolation:isolate;position:relative;overflow:hidden}
+.portrait,.engraved {position:absolute;inset:0;pointer-events:none}
+.portrait {
+  z-index:-2;overflow:hidden;
+  mask-image:linear-gradient(90deg,transparent 33%,#0001 44%,black 70%),
+    linear-gradient(180deg,#0008,black 27% 56%,transparent 96%);
+  mask-composite:intersect
+}
 .portrait img {position:absolute;width:auto;height:max(54vw,min(229%,1620px));left:74%;top:40%;transform:translate(-48.2%,calc(-56% + var(--shift,0px)));filter:saturate(.76) contrast(1.05) brightness(1.02)}
-.portrait::after {content:"";background:linear-gradient(90deg,var(--paper) 22%,#062728ba 44%,#05262980 56%,#08232005 73%,#051e214d 100%),linear-gradient(180deg,#071f2066 0%,transparent 32%,transparent 60%,#071f20bc 85%,var(--paper) 100%)}
-[data-theme=light] .portrait::after {background:linear-gradient(90deg,var(--paper) 24%,#faf8efdb 42%,#faf8ef52 56%,transparent 70%),linear-gradient(180deg,#faf8ef15 0%,transparent 63%,var(--paper) 99%)}
 .engraved {z-index:-1;background:url(assets/contours.svg) left bottom/100% 100% no-repeat;opacity:.25;mask-image:linear-gradient(to right,black,transparent 51%)}
 [data-theme=light] .engraved {filter:brightness(.48);opacity:.2}
 .hero-grid {min-height:clamp(620px,calc(94svh - var(--header)),880px);display:flex;flex-direction:column}
@@ -177,7 +210,21 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
   border-image:linear-gradient(to right,transparent var(--inset),var(--line) var(--inset) calc(100% - var(--inset)),transparent 0) 1
 }
 .section-head {gap:24px;flex-wrap:wrap;margin-bottom:38px}
-.work,footer {background:var(--surface)}
+/* Pair each sky with its reflection so the margins meet without a colour jump. */
+main {overflow:clip}
+:where(main > section,.profile-pages > section) {
+  position:relative;isolation:isolate;
+  --direction:to bottom;
+  --edge:100%;
+  --backdrop:radial-gradient(ellipse 80% 34% at 68% var(--edge),var(--mist),transparent),
+    linear-gradient(var(--direction),var(--deep),var(--paper) 17%,var(--sky) 62%,var(--haze))
+}
+.about,.toolkit,.education,.expo,.contact-content {--direction:to top;--edge:0%}
+main > section:not(.wrap) {background:var(--backdrop)}
+main > section.wrap::before,.profile-pages > section::before {
+  content:"";position:absolute;inset:0 calc(50% - 50vw);z-index:-1;
+  background:var(--backdrop);pointer-events:none
+}
 .work {border-block:1px solid var(--line)}
 .work .section-head {margin-bottom:clamp(22px,3.4svh,36px)}
 .work h2 {font-size:clamp(2.55rem,4.45vw,4rem)}
@@ -188,8 +235,8 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 .project {gap:22px;container-type:inline-size}
 .project-text {flex:1}
 .preview {position:relative;overflow:hidden;isolation:isolate;width:100%;aspect-ratio:1.85;border-radius:10px;transform:perspective(1300px) rotateX(var(--tiltX,0deg)) rotateY(var(--tiltY,0deg));transition:transform .33s var(--ease)}
-.preview.feed {background:linear-gradient(150deg,#d9cfed,#716a92)}
-.preview.booking {background:linear-gradient(145deg,#f5e4c9,#d9a670)}
+.preview.feed {background:linear-gradient(150deg,#c8e3ec,#47748c)}
+.preview.booking {background:linear-gradient(145deg,#f5fbff,#89bad4)}
 .preview .artwork {position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:transform .55s var(--ease)}
 .preview:hover .artwork {transform:scale(1.035)}
 .preview img {display:block;width:auto;height:84%;max-width:88%;object-fit:contain;box-shadow:0 10px 20px #0e141038;border-radius:5px}
@@ -223,10 +270,10 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 
 /* Only the contribution timeline scrolls horizontally. */
 #contributions {
-  --quiet:#244445;--one:#63998e;--two:#8bc7a8;--three:#cfcc88;--four:#ffcb72;
+  --quiet:#23495e;--one:#508bb0;--two:#7bbde1;--three:#b9e6fa;--four:#ffda89;
   border-top:1px solid var(--line)
 }
-[data-theme=light] #contributions {--quiet:#e5ece6;--one:#589075;--two:#31775d;--three:#20594b;--four:#0b372e}
+[data-theme=light] #contributions {--quiet:#e1eaee;--one:#84b2c6;--two:#4483a1;--three:#1d5875;--four:#082f45}
 #contributions .section-head {margin-bottom:clamp(22px,3.4svh,36px)}
 #contributions h2 {font-size:clamp(2.55rem,4.45vw,4rem)}
 #contributions .sub-link svg:first-child {width:20px;height:20px}
@@ -408,7 +455,7 @@ dd {color:var(--text);line-height:1.5}
 #replay svg {transition:transform .5s var(--ease)}
 #replay:hover svg {transform:rotate(-55deg)}
 /* Education */
-.education {position:relative;isolation:isolate;background:var(--surface);border-block:1px solid var(--line)}
+.education {border-block:1px solid var(--line)}
 .education::before {content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:url(assets/contours.svg) right center / cover no-repeat;mask-image:linear-gradient(95deg,transparent 38%,black);opacity:.18}
 .academic-rule {height:1px;background:var(--line);flex:1;position:relative;margin-inline:8px}
 .academic-rule::before {content:"";position:absolute;top:50%;width:7px;height:7px;background:var(--accent);transform:translateY(-50%) rotate(45deg)}
@@ -528,7 +575,6 @@ dd {color:var(--text);line-height:1.5}
 /* Summit photo album */
 .expo {
   --rim:color-mix(in srgb,var(--accent) 52%,var(--surface));
-  background:linear-gradient(180deg,var(--surface),var(--paper));
   border-top:1px solid var(--line)
 }
 .expo .section-head {gap:clamp(12px,2vw,28px);margin-bottom:14px}
@@ -603,7 +649,7 @@ dd {color:var(--text);line-height:1.5}
   .expo-caption {font-size:.88rem;padding-bottom:10px}
 }
 
-.profile-pages {border-top:1px solid var(--line);background:radial-gradient(ellipse 65% 31% at 32% 14%,color-mix(in srgb,var(--accent) 10%,transparent),transparent)}
+.profile-pages {border-top:1px solid var(--line)}
 .profile-pages .role {font-family:var(--sans)}
 .about {display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr);gap:7%;align-items:center}
 .bio h2 {font:670 clamp(3.5rem,5.35vw,5.4rem)/1.04 var(--sans);letter-spacing:-.042em}
@@ -622,7 +668,7 @@ dd {color:var(--text);line-height:1.5}
 .showcase::before {
   content:"";display:block;aspect-ratio:1.5;
   background:radial-gradient(circle,#ffebb948 .8px,transparent 1px) 0 0/8px 8px,
-    radial-gradient(ellipse at 76% 0%,#bb8050,transparent 72%),linear-gradient(138deg,#214c44,#473625 86%)
+    radial-gradient(ellipse at 76% 0%,#8dc4df,transparent 72%),linear-gradient(138deg,#125370,#03212d 86%)
 }
 .notes-header,.project-strip {padding-inline:4.6%}
 .notes-header a {display:flex;justify-content:space-between;min-height:42px;padding-top:12px;color:var(--accent);font:620 .7rem/1.4 var(--sans);letter-spacing:.16em;text-transform:uppercase}
@@ -861,7 +907,6 @@ dialog textarea {min-height:110px;resize:vertical}
   .monogram {width:50px;height:48px}
   .hero-grid {min-height:clamp(610px,76svh,735px)}
   .portrait img {height:min(201%,1290px);left:76%}
-  .portrait::after {background:linear-gradient(90deg,var(--paper) 28%,#062625ba 45%,transparent 71%),linear-gradient(180deg,#071f2060 0%,transparent 35%,#071f20b0 74%,var(--paper) 97%)}
   .intro {width:56%}
   .lead {font-size:1.03rem}
   .actions {gap:20px}
@@ -899,11 +944,11 @@ dialog textarea {min-height:110px;resize:vertical}
   nav::after {bottom:0}
   .hero-grid {min-height:auto}
   .intro {width:100%;padding-top:clamp(110px,22vw,155px);padding-bottom:36px}
-  .portrait {mask-image:linear-gradient(to bottom,#000 0%,#000 40%,transparent 79%)}
+  .portrait {
+    mask-image:linear-gradient(90deg,transparent 22%,#0001 43%,black 72%),
+      linear-gradient(180deg,#000b,black 16% 25%,transparent 53%)
+  }
   .portrait img {left:76%;height:auto;width:clamp(840px,216vw,1090px);top:20%}
-  .portrait::after {background:linear-gradient(90deg,#071f20fc,#071f20c7 40%,#071f2078 58%,transparent 69%),linear-gradient(180deg,#071f203b,transparent 15%,#071f2012 26%,#071f209b 46%,#071f20e8 58%,#071f20 75%)}
-  [data-theme=light] .portrait::after {background:linear-gradient(90deg,#faf8ef,#faf8efea 42%,#faf8ef91 59%,transparent 72%),linear-gradient(180deg,#faf8ef18,transparent 18%,#faf8ef33 29%,#faf8efdf 50%,#faf8ef 72%)}
-  .hero {background:var(--paper)}
   .hero h1,.role {text-shadow:0 1px 10px var(--paper)}
   .role {font-size:.69rem;gap:10px}
   .role::before {width:22px}
