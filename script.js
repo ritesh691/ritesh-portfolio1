@@ -395,6 +395,7 @@ function trackSection() {
   if (progress.firstElementChild.textContent !== percent) progress.firstElementChild.textContent = percent;
   const shift = reducedMotion.matches || innerWidth<=760 ? 0 : Math.min(at*.075,48);
   cover.style.setProperty("--shift",shift+"px");
+  cover.style.setProperty("--push-in",reducedMotion.matches ? 1 : 1+.095*Math.min(at/innerHeight,1));
   trackScenery();
   sceneDepth(journeyScene);
   sceneDepth(landscape);
@@ -479,7 +480,7 @@ function showProject(index,source) {
   visual.className = project.querySelector(".preview").classList[1];
   title.id = "project-title";
   document.querySelector("#count").textContent = "Project " + (current + 1) + " of " + projects.length;
-  story.replaceChildren(title,overview,tags,buildArchitecture(current),visual,
+  story.replaceChildren(title,overview,tags,buildArchitecture(current),projectReveal(project,visual),
     project.querySelector("template").content.cloneNode(true),
     project.querySelector(".links").cloneNode(true));
   if (!detail.open) {
@@ -553,7 +554,18 @@ if (typeof viewer.showModal==="function") {
     setZoom(false);
     if (!viewer.open) {
       viewer.showModal();
-      expandFrom(viewer,entries[index].querySelector("img"));
+      const thumb=entries[index].querySelector("img");
+      if(albumTitle==="AI Summit" && !reducedMotion.matches){
+        const from=thumb.getBoundingClientRect();
+        const to=image.getBoundingClientRect();
+        if(to.width && to.height){
+          const dx=from.left-to.left+(from.width-to.width)/2;
+          const dy=from.top-to.top+(from.height-to.height)/2;
+          glide(image,[{transform:"translate("+dx+"px,"+dy+"px) scale("+Math.min(from.width/to.width,from.height/to.height)+")",borderRadius:"18px"},
+            {transform:"none",borderRadius:"0px"}],610);
+          glide(viewer,[{opacity:.5},{opacity:1}],280);
+        }else expandFrom(viewer,thumb);
+      }else expandFrom(viewer,thumb);
     } else {
       glide(image,[{opacity:.52,transform:"translateX("+direction*52+"px) scale(.96)"},{opacity:1,transform:"none"}],420);
     }
@@ -994,7 +1006,7 @@ reducedMotion.addEventListener("change",clearFluid);
 // The native cursor handles the hit point. The decorative ring never captures input.
 const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 // Keep each button's hit area stable and limit the attraction to a few pixels.
-for (const target of document.querySelectorAll(".actions .button,.compose-email,.footer-dock :is(a,button),.gallery .project")) {
+for (const target of document.querySelectorAll(".actions .button,.compose-email,.social,.footer-dock :is(a,button),.gallery .project")) {
   const spotlight=target.matches(".project");
   function release() {
     target.style.removeProperty("--mx");
@@ -1004,8 +1016,8 @@ for (const target of document.querySelectorAll(".actions .button,.compose-email,
     if(!motion.matches || event.pointerType!=="mouse") return;
     const rect=target.getBoundingClientRect();
     const dx=event.clientX-rect.left, dy=event.clientY-rect.top;
-    target.style.setProperty("--mx",(spotlight?dx:(dx/rect.width-.5)*10)+"px");
-    target.style.setProperty("--my",(spotlight?dy:(dy/rect.height-.5)*7)+"px");
+    target.style.setProperty("--mx",(spotlight?dx:(dx/rect.width-.5)*15)+"px");
+    target.style.setProperty("--my",(spotlight?dy:(dy/rect.height-.5)*10)+"px");
   });
   target.addEventListener("pointerleave",release);
   target.addEventListener("pointercancel",release);

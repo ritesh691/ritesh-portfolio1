@@ -26,6 +26,8 @@
   <script defer src="assets/hero-motion.js"></script>
   <link rel="stylesheet" href="assets/extras.css">
   <script defer src="assets/extras.js"></script>
+  <link rel="stylesheet" href="assets/showcase.css">
+  <script defer src="assets/showcase.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -180,6 +182,10 @@
         </div>
         <div class="hero-foot">
           <p class="status" data-edit="Availability">Open to internships and full-time roles</p>
+          <button class="recruit-open" type="button" aria-haspopup="dialog" aria-controls="recruiter">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16q3-4 6 0m3-6h5m-5 4h4"/></svg>
+            Recruiter mode
+          </button>
           <div class="hero-controls">
             <button type="button" id="hero-motion" hidden aria-label="Pause background animation" title="Pause background animation">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M7 4l12 8-12 8z"/></svg>
@@ -231,13 +237,17 @@
         </div>
         <div class="gallery">
           <article class="project" id="panel-0" aria-labelledby="project-0">
-            <button type="button" class="preview bridge" aria-label="Open SkillBridge details" aria-haspopup="dialog" aria-controls="detail">
+            <div class="demo-frame">
+              <button type="button" class="preview bridge" aria-label="Open SkillBridge details" aria-haspopup="dialog" aria-controls="detail">
               <span class="artwork">
                 <img src="assets/skillbridge-dashboard.png" alt="SkillBridge demo dashboard comparing internships by location and skill match">
                 <img class="second-view" src="assets/skillbridge-classic.png" alt="" loading="lazy">
               </span>
-              <span class="enlarge"><svg aria-hidden="true"><use href="#out"/></svg></span>
+              <video muted playsinline preload="none" aria-hidden="true" src="assets/demo-skillbridge.mp4"></video>
+                <span class="enlarge"><svg aria-hidden="true"><use href="#out"/></svg></span>
             </button>
+              <button type="button" class="clip-toggle" data-title="SkillBridge skill matching" aria-label="Play SkillBridge skill matching preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6Z"/></svg><span>Preview</span></button>
+            </div>
             <div class="project-text">
               <p class="category">01 <span></span> Career portal <b>Featured</b></p>
               <h3 id="project-0"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="SkillBridge project details">SkillBridge</button></h3>
@@ -257,12 +267,16 @@
             </template>
           </article>
           <article class="project" id="panel-1" aria-labelledby="project-1">
-            <button type="button" class="preview feed" aria-label="Open TwitterC details" aria-haspopup="dialog" aria-controls="detail">
+            <div class="demo-frame">
+              <button type="button" class="preview feed" aria-label="Open TwitterC details" aria-haspopup="dialog" aria-controls="detail">
               <span class="artwork">
                 <img src="assets/twitterc.png" alt="TwitterC feed with a public post from the Astronomy Club">
               </span>
-              <span class="enlarge"><svg aria-hidden="true"><use href="#out"/></svg></span>
+              <video muted playsinline preload="none" aria-hidden="true" src="assets/demo-twitter.mp4"></video>
+                <span class="enlarge"><svg aria-hidden="true"><use href="#out"/></svg></span>
             </button>
+              <button type="button" class="clip-toggle" data-title="TwitterC sign-in and registration" aria-label="Play TwitterC sign-in and registration preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6Z"/></svg><span>Preview</span></button>
+            </div>
             <div class="project-text">
               <p class="category">02 <span></span> Web & Android</p>
               <h3 id="project-1"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="TwitterC project details">TwitterC</button></h3>
@@ -282,12 +296,16 @@
             </template>
           </article>
           <article class="project" id="panel-2" aria-labelledby="project-2">
-            <button type="button" class="preview booking" aria-label="Open Appointment Scheduler details" aria-haspopup="dialog" aria-controls="detail">
+            <div class="demo-frame">
+              <button type="button" class="preview booking" aria-label="Open Appointment Scheduler details" aria-haspopup="dialog" aria-controls="detail">
               <span class="artwork">
                 <img src="assets/appointments.png" alt="Appointment Scheduler booking page and contact options">
               </span>
-              <span class="enlarge"><svg aria-hidden="true"><use href="#out"/></svg></span>
+              <video muted playsinline preload="none" aria-hidden="true" src="assets/demo-booking.mp4"></video>
+                <span class="enlarge"><svg aria-hidden="true"><use href="#out"/></svg></span>
             </button>
+              <button type="button" class="clip-toggle" data-title="Appointment Scheduler department selection" aria-label="Play Appointment Scheduler department selection preview"><svg aria-hidden="true" viewBox="0 0 20 20"><path d="M6 4l10 6-10 6Z"/></svg><span>Preview</span></button>
+            </div>
             <div class="project-text">
               <p class="category">03 <span></span> Patient scheduling</p>
               <h3 id="project-2"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="Appointment Scheduler project details">Appointment Scheduler</button></h3>
@@ -633,6 +651,18 @@
         </div>
       </section>
       <section id="contact" class="wrap contact-content" aria-labelledby="contact-heading">
+        <div class="badge-zone">
+          <div class="badge-pivot">
+            <span class="lanyard" aria-hidden="true"></span>
+            <button type="button" class="dev-badge" aria-label="Swing Ritesh’s developer ID. Drag or use arrow keys." aria-describedby="badge-tip">
+              <span class="pass-head"><svg aria-hidden="true"><use href="#crest"/></svg>Developer pass</span>
+              <span class="pass-photo"><img loading="lazy" draggable="false" src="assets/portfolio-photo.jpg" alt=""></span>
+              <strong>Ritesh Prasad</strong><span>Full-stack developer</span>
+              <span class="pass-foot"><span>@ritesh691</span><i aria-hidden="true"></i></span>
+            </button>
+          </div>
+          <small id="badge-tip">Drag or tap the card to swing it</small>
+        </div>
         <div class="contact-intro">
           <svg class="flight" viewBox="0 0 500 108" aria-hidden="true">
             <path class="flight-route" d="M24 78C109 83 190 25 243 55S229 113 213 76S294 9 367 46Q406 71 462 24"/>
@@ -668,6 +698,20 @@
       </section>
     </div>
   </main>
+  <dialog id="recruiter" aria-labelledby="recruit-name">
+    <div class="modal-head"><span>Recruiter mode</span><button type="button" autofocus>Back to portfolio <span aria-hidden="true">×</span></button></div>
+    <div class="brief">
+      <div class="brief-title"><div><h2 id="recruit-name">Ritesh Prasad</h2><p></p></div>
+        <a class="button" href="assets/Ritesh-Prasad-Resume.pdf" target="_blank" rel="noopener">View résumé ↗</a>
+      </div>
+      <div class="brief-links"></div>
+      <p class="brief-lead"></p>
+      <div class="brief-columns">
+        <div><h3>Selected projects</h3><div class="brief-work"></div></div>
+        <div><h3>Technical skills</h3><dl class="brief-tech"></dl><h3>Education</h3><div class="brief-school"></div></div>
+      </div>
+    </div>
+  </dialog>
   <dialog id="cv" aria-labelledby="cv-title">
     <div class="modal-head"><strong id="cv-title">Ritesh Prasad · Résumé</strong><button type="button" aria-label="Close résumé" autofocus>×</button></div>
     <div class="cv-tools">
@@ -689,7 +733,7 @@
     <img class="mountain-view foothills" src="assets/alpine-dusk.jpg" alt="" width="1672" height="941" loading="lazy" decoding="async">
     <img class="mountain-view" src="assets/alpine-dusk.jpg" alt="" width="1672" height="941" loading="lazy" decoding="async">
     <div class="sky-motion" aria-hidden="true">
-      <div class="night-sky"><div class="starlight"></div></div>
+      <div class="night-sky"><div class="starlight"></div><i class="meteor"></i><i class="meteor second"></i></div>
       <canvas id="precipitation"></canvas>
       <div class="mist"></div>
       <div class="ridge-clouds"></div>

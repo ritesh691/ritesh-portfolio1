@@ -23,6 +23,7 @@ function buildArchitecture(index) {
   function choose(i){
     Array.from(row.children).forEach((button,j)=>button.setAttribute("aria-pressed",i===j));
     box.lastElementChild.textContent=steps[i][1];
+    row.classList.toggle("flow-b");
   }
   steps.forEach(([name],i)=>{
     const button=document.createElement("button");
@@ -157,4 +158,52 @@ function buildArchitecture(index) {
     dots.push(x.toFixed(2)+"cqw "+y.toFixed(2)+"cqh "+(i%8===0?"2px .65px":"0 0"));
   }
   stars.style.setProperty("--stars",dots.join(","));
+})();
+
+// Keep a single silent preview active. A tap or keyboard action also works without hover.
+(()=>{
+  const hover=matchMedia("(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)");
+  let stopActive;
+  for(const frame of document.querySelectorAll(".demo-frame")){
+    const video=frame.querySelector("video"),toggle=frame.querySelector(".clip-toggle");
+    const label=toggle.querySelector("span"),icon=toggle.querySelector("path");
+    let active=false;
+    function update(playing){
+      active=playing;
+      frame.classList.toggle("playing",playing);
+      toggle.setAttribute("aria-label",(playing?"Stop ":"Play ")+toggle.dataset.title+" preview");
+      label.textContent=playing?"Stop":"Preview";
+      icon.setAttribute("d",playing?"M5 5h10v10H5z":"M6 4l10 6-10 6Z");
+    }
+    function stop(){
+      if(!active)return;
+      video.pause();
+      update(false);
+      if(stopActive===stop)stopActive=null;
+    }
+    function play(){
+      if(active)return;
+      stopActive?.();
+      stopActive=stop;
+      video.muted=true;
+      video.currentTime=0;
+      update(true);
+      video.play().catch(error=>{if(error.name!=="AbortError")stop()});
+    }
+    let timer;
+    function cancel(){clearTimeout(timer);stop()}
+    frame.addEventListener("pointerenter",e=>{
+      if(hover.matches && e.pointerType==="mouse" && !toggle.matches(":hover"))timer=setTimeout(play,300);
+    });
+    frame.addEventListener("pointerleave",()=>{if(hover.matches)cancel()});
+    toggle.addEventListener("click",()=>{clearTimeout(timer);active?stop():play()});
+    frame.querySelector(".preview").addEventListener("click",cancel);
+    video.addEventListener("ended",stop);
+    video.addEventListener("error",()=>{stop();toggle.hidden=true});
+    hover.addEventListener("change",cancel);
+    if("IntersectionObserver" in window)new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)cancel();
+    }).observe(frame);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)cancel()});
+  }
 })();

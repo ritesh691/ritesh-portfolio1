@@ -212,7 +212,7 @@ nav::after {pointer-events:none;content:"";position:absolute;height:2px;backgrou
     linear-gradient(180deg,#0008,black 27% 56%,transparent 96%);
   mask-composite:intersect
 }
-.portrait img {position:absolute;width:auto;height:max(54vw,min(229%,1620px));left:74%;top:40%;transform:translate(-48.2%,calc(-56% + var(--shift,0px)));filter:saturate(.76) contrast(1.05) brightness(1.02)}
+.portrait img {position:absolute;width:auto;height:max(54vw,min(229%,1620px));left:74%;top:40%;transform:translate(-48.2%,calc(-56% + var(--shift,0px))) scale(var(--push-in,1));filter:saturate(.76) contrast(1.05) brightness(1.02)}
 .engraved {z-index:-1;background:url(assets/contours.svg) left bottom/100% 100% no-repeat;opacity:.25;mask-image:linear-gradient(to right,black,transparent 51%)}
 [data-theme=light] .engraved {filter:brightness(.48);opacity:.2}
 .hero-grid {min-height:clamp(620px,calc(94svh - var(--header)),880px);display:flex;flex-direction:column}
@@ -1311,7 +1311,7 @@ dialog textarea {min-height:110px;resize:vertical}
 
 /* Reuse the active theme for each decorative layer. */
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  .actions .button,.compose-email,.footer-dock :is(a,button) {
+  .actions .button,.compose-email,.social,.footer-dock :is(a,button) {
     translate:var(--mx,0px) var(--my,0px);
     transition:translate .28s var(--ease),transform .28s var(--ease),background .25s,color .25s
   }

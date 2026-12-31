@@ -26,7 +26,7 @@ class Preview(BaseHTTPRequestHandler):
         self.send_header("Content-Type", mime)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-store")
-        if mime == "audio/mpeg":
+        if mime in ("audio/mpeg","video/mp4"):
             self.send_header("Accept-Ranges", "bytes")
         if content_range:
             self.send_header("Content-Range", content_range)
@@ -42,14 +42,15 @@ class Preview(BaseHTTPRequestHandler):
             return self.respond(403)
         name = urlsplit(self.path).path.removeprefix("/") or "index.html"
         if name not in ("index.html", "script.js", "style.css", "assets/audio/ishq-jalakar.mp3") and not re.fullmatch(
-            r"assets/[\w-]+\.(?:css|js|svg|png|jpe?g|ttf|pdf|txt|mp3)", name
+            r"assets/[\w-]+\.(?:css|js|svg|png|jpe?g|ttf|pdf|txt|mp3|mp4)", name
         ):
             return self.respond(404)
         target = (SITE / name).resolve()
         if not target.is_relative_to(SITE) or not target.is_file():
             return self.respond(404)
         data = target.read_bytes()
-        if target.suffix == ".mp3":
+        if target.suffix in (".mp3", ".mp4"):
+            media = "video/mp4" if target.suffix == ".mp4" else "audio/mpeg"
             match = re.fullmatch(r"bytes=(\d+)-(\d*)", self.headers.get("Range", ""))
             if match:
                 size = len(data)
@@ -57,8 +58,8 @@ class Preview(BaseHTTPRequestHandler):
                 end = min(int(match[2] or size - 1), size - 1)
                 if start > end:
                     return self.respond(416, content_range=f"bytes */{size}")
-                return self.respond(206, data[start:end + 1], "audio/mpeg", f"bytes {start}-{end}/{size}")
-            return self.respond(200, data, "audio/mpeg")
+                return self.respond(206, data[start:end + 1], media, f"bytes {start}-{end}/{size}")
+            return self.respond(200, data, media)
         mime = {".js": "text/javascript; charset=utf-8", ".html": "text/html; charset=utf-8",
                 ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml"}.get(target.suffix)
         self.respond(200, data, mime or mimetypes.guess_type(name)[0] or "application/octet-stream")

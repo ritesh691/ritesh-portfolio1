@@ -247,12 +247,15 @@
     const bounds=cells.map(cell=>cell.getBoundingClientRect());
     bounds.forEach((box,index)=>{
       if(box.right<visible.left || box.left>visible.right) return;
-      const delay=Math.max(0,(box.left-visible.left)/visible.width)*690;
+      // Sweep the visible weeks diagonally, completing before the snake starts.
+      const column=Math.min(1,Math.max(0,(box.left-visible.left)/visible.width));
+      const row=Math.min(1,Math.max(0,(box.top-visible.top)/visible.height));
+      const delay=column*510+row*120;
       waveAnimations.add(cells[index].animate([
         {opacity:.35,transform:"translateY(4px) scale(.64)"},
-        {opacity:1,transform:"translateY(-1px) scale(1.04)",offset:.72},
+        {opacity:1,transform:"translateY(-4px) scale(1.12)",offset:.52},
         {opacity:1,transform:"none"}
-      ],{duration:320,delay,fill:"backwards",easing:"ease-out"}));
+      ],{duration:380,delay,fill:"backwards",easing:"ease-out"}));
     });
     // Keep the source values intact for screen readers and feed refreshes.
     const numbers=[...view.querySelectorAll(".gh-stats dd,.activity-summary strong,.activity-summary span")];
