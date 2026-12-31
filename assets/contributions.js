@@ -1,6 +1,6 @@
 // Counts from the public github.com/ritesh691 calendar. Omitted dates have zero contributions.
 (() => {
-  const snapshot = {through:"2026-12-27", counts:{
+  const snapshot = {through:"2026-12-31", counts:{
     "2025-09-16": 1,
     "2026-03-17": 2,
     "2026-03-26": 2,
@@ -64,7 +64,11 @@
     "2026-12-24": 3,
     "2026-12-25": 3,
     "2026-12-26": 5,
-    "2026-12-27": 4
+    "2026-12-27": 14,
+    "2026-12-28": 2,
+    "2026-12-29": 1,
+    "2026-12-30": 3,
+    "2026-12-31": 6
   }};
   const joined = "2025-09-16";
   const day = 86400000;
@@ -86,6 +90,11 @@
       </div>
     </div>
     <p class="sr-only" id="calendar-help">Scroll horizontally for more months. Arrow keys move by day or week. Home and End move to the first and last date. Use the buttons below to visit active days.</p>
+    <dl class="gh-stats">
+      <div><dt>Public repositories</dt><dd id="repo-count">21</dd><small id="repo-date">31 Dec 2026 · Saved</small></div>
+      <div><dt>Current streak</dt><dd id="streak-now"></dd><small id="streak-date"></small></div>
+      <div><dt>Longest streak</dt><dd id="streak-best"></dd><small>Since joining GitHub</small></div>
+    </dl>
     <div class="calendar" role="group" aria-label="Daily contributions" aria-describedby="calendar-help">
       <div class="calendar-scroll"></div>
     </div>
@@ -141,7 +150,7 @@
   const output = view.querySelector("output");
   const [previous, next] = view.querySelectorAll(".activity-inspector button");
   let history = snapshot;
-  let profile = {start:"2025-12-21",through:"2026-12-26",counts:snapshot.counts};
+  let profile = {start:"2025-12-28",through:snapshot.through,counts:snapshot.counts};
   let period = "Last year";
   let verified=false;
   let selected;
@@ -212,7 +221,7 @@
     clearInterval(snakeTimer);
     snakeButton.toggleAttribute("data-playing",running);
     snakeButton.querySelector("span").textContent=running ? "Pause snake" : cursor>route.length ? "Replay snake" : "Play snake";
-    if(running && inView && !document.hidden) snakeTimer=setInterval(tick,115);
+    if(running && inView && !document.hidden && !waveActive) snakeTimer=setInterval(tick,115);
   }
   function resetSnake() {
     trail.forEach(clearSegment);
@@ -221,17 +230,58 @@
     cursor=0;
     syncSnake();
   }
+  let waveActive=false, wavePlayed=false, countFrame=0;
+  const waveAnimations=new Set();
+  function finishEntrance() {
+    cancelAnimationFrame(countFrame);
+    waveAnimations.forEach(animation=>animation.cancel());
+    waveAnimations.clear();
+    view.querySelectorAll("[data-counter]").forEach(node=>node.removeAttribute("data-counter"));
+    waveActive=false;
+    syncSnake();
+  }
+  function showActivity() {
+    if (wavePlayed || reduceMotion.matches || !calendar.animate) return;
+    wavePlayed=waveActive=true;
+    const visible=scroller.getBoundingClientRect();
+    const bounds=cells.map(cell=>cell.getBoundingClientRect());
+    bounds.forEach((box,index)=>{
+      if(box.right<visible.left || box.left>visible.right) return;
+      const delay=Math.max(0,(box.left-visible.left)/visible.width)*690;
+      waveAnimations.add(cells[index].animate([
+        {opacity:.35,transform:"translateY(4px) scale(.64)"},
+        {opacity:1,transform:"translateY(-1px) scale(1.04)",offset:.72},
+        {opacity:1,transform:"none"}
+      ],{duration:320,delay,fill:"backwards",easing:"ease-out"}));
+    });
+    // Keep the source values intact for screen readers and feed refreshes.
+    const numbers=[...view.querySelectorAll(".gh-stats dd,.activity-summary strong,.activity-summary span")];
+    const start=performance.now();
+    function update(now) {
+      const t=Math.min(1,(now-start)/1020);
+      if(t>=1) return finishEntrance();
+      numbers.forEach(node=>{
+        node.dataset.counter=node.textContent.replace(/^[\d,]+/,value=>
+          Math.floor(Number(value.replaceAll(",",""))*(1-(1-t)**3)).toLocaleString("en-US"));
+      });
+      countFrame=requestAnimationFrame(update);
+    }
+    update(start);
+  }
   snakeButton.onclick=()=>{
+    if(waveActive) finishEntrance();
     if (cursor>route.length) resetSnake();
     running=!running;
     syncSnake();
   };
   reduceMotion.addEventListener("change",()=>{
-    if (reduceMotion.matches) {running=false;resetSnake();}
+    if (reduceMotion.matches) {running=false;finishEntrance();resetSnake();}
   });
   document.addEventListener("visibilitychange",syncSnake);
   new IntersectionObserver(([entry])=>{
     inView=entry.intersectionRatio>=.5;
+    if(inView) showActivity();
+    else if(waveActive) finishEntrance();
     syncSnake();
   },{threshold:.5}).observe(calendar);
 
@@ -270,6 +320,17 @@
 
   // One continuous calendar for every viewport, with a column for each week.
   function draw(keepDate=false) {
+    if(waveActive) finishEntrance();
+    // Streaks use the full history, independent of calendar filters.
+    let streak=0, best=0;
+    for(let t=Date.parse(joined);t<=Date.parse(history.through);t+=day){
+      streak=history.counts[iso(t)]>0 ? streak+1 : 0;
+      best=Math.max(best,streak);
+    }
+    const duration=n=>n+(n===1?" day":" days");
+    view.querySelector("#streak-now").textContent=duration(streak);
+    view.querySelector("#streak-best").textContent=duration(best);
+    view.querySelector("#streak-date").textContent="As of "+format.format(Date.parse(history.through));
     const currentDate=keepDate && selected?.dataset.date;
     const refocus=calendar.contains(document.activeElement);
     const rolling=period==="Last year";
@@ -470,11 +531,21 @@
       const mirror=readFeed(await load("https://github-contributions-api.jogruber.de/v4/ritesh691"));
       if (!mirror) return;
       history=mirror;
+      profile={start:iso(Date.parse(mirror.through)-364*day),through:mirror.through,counts:mirror.counts};
     }
     if (lastYear!==history.through.slice(0,4)) periods();
     draw(true);
   }
-  refresh();
-  window.addEventListener("online",refresh);
-  setInterval(refresh,300000);
+  async function refreshDashboard() {
+    refresh();
+    if (!navigator.onLine || document.hidden) return;
+    const user=await load("https://api.github.com/users/ritesh691");
+    if (user?.login==="ritesh691" && Number.isInteger(user.public_repos)) {
+      view.querySelector("#repo-count").textContent=user.public_repos;
+      view.querySelector("#repo-date").textContent="GitHub · "+format.format(Date.now());
+    }
+  }
+  refreshDashboard();
+  window.addEventListener("online",refreshDashboard);
+  setInterval(refreshDashboard,300000);
 })();

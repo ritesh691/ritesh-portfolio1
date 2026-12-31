@@ -1,0 +1,97 @@
+.architecture {padding:16px;border:1px solid var(--line);border-radius:12px;margin-bottom:20px;background:var(--surface)}
+.architecture strong {font:550 1.28rem var(--serif)}
+.architecture div {display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:12px 0}
+.architecture button {position:relative;flex-direction:column;justify-content:center;gap:7px;font-size:.9rem;min-height:78px;border-radius:8px;border:1px solid var(--strong)}
+.architecture button svg {width:22px;height:22px}
+.architecture button:not(:first-child)::before {content:"→";position:absolute;right:100%;width:26px;text-align:center;color:var(--muted)}
+.architecture button:hover,.architecture [aria-pressed=true] {border-color:var(--accent);color:var(--accent);background:var(--paper)}
+#story .architecture p {font-size:.94rem;min-height:3.2em}
+#cv[open] {display:flex;flex-direction:column;overflow:hidden}
+#cv .modal-head {padding-block:6px}
+#cv button {justify-content:center;min-width:40px;height:42px;font-size:1.35rem}
+.cv-tools {display:flex;align-items:center;padding:4px 3%;flex-wrap:wrap;gap:6px}
+#cv .cv-tools button:nth-child(2) {font-size:.88rem}
+.cv-tools button:disabled {opacity:.45}
+.cv-tools a {font-size:.9rem;min-height:42px;color:var(--accent)}
+.cv-tools a:first-of-type {margin-left:auto;margin-right:10px}
+.cv-page {overflow:auto;overscroll-behavior:contain}
+.cv-page:focus-visible {outline-offset:-3px}
+.cv-page img {max-width:none;display:block;height:auto}
+.weather {position:absolute;left:5%;top:25px;z-index:3;color:var(--accent)}
+.weather svg {position:absolute;top:11px;left:12px;pointer-events:none}
+.weather select {border:1px solid var(--strong);border-radius:22px;background:var(--paper);color:inherit;font:550 .9rem var(--sans);padding:0 6px 0 35px;height:40px;cursor:pointer}
+#precipitation {position:absolute;inset:0;width:100%;height:100%}
+#footer[data-weather=Clear] :is(.mist,.ridge-clouds) {visibility:hidden}
+@media(max-width:520px){
+  .weather {left:3%}
+  .weather select {padding-left:28px;font-size:.8rem}
+  .weather svg {left:7px}
+  .architecture {padding:10px}
+  .architecture div {gap:14px}
+  .architecture button {font-size:.76rem}
+  .architecture button:not(:first-child)::before {width:16px}
+  .cv-tools {padding:2px 4px;gap:2px;justify-content:space-evenly}
+  #cv .cv-tools button {min-width:34px}
+  .cv-tools a {font-size:.79rem}
+  .cv-tools a:first-of-type {margin:0}
+}
+
+
+/* Keep the seal visible while the two panels part. */
+@media(prefers-reduced-motion:no-preference){
+  .opening .bookplate {animation:none}
+  .opening.landing .bookplate {border-color:transparent;outline-color:transparent}
+  .opening.landing .bookplate :is(p,span,.crest-ring) {animation:lift-plate .28s ease-in forwards}
+  .opening.landing .opening-crest {background:transparent;box-shadow:none}
+  .opening.landing .monogram {animation:none}
+  body:has(.opening.landing:not([hidden])) .brand .monogram {visibility:hidden}
+
+  .gallery .preview {perspective:850px;transition:transform .24s ease-out}
+  .gallery .preview:is(:hover,:focus-visible) .artwork {
+    transform:translate3d(0,-3%,38px) rotateY(calc(var(--tiltY,0deg)*.44)) rotateX(calc(var(--tiltX,0deg)*.44));
+    box-shadow:0 17px 30px color-mix(in srgb,var(--deep) 35%,transparent)
+  }
+  .gallery .preview:focus-visible {transform:perspective(900px) rotateX(4deg) rotateY(-4deg)}
+  @supports (animation-timeline:view()){
+    :is(.section-head,.gallery .project,#activity-view,.skills,.academic-record,.certificate-entry,.career-panel,.contact-intro,.journey details):not(:focus-within){
+      animation:scene-arrival linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 70%;
+    }
+    .gallery .project:nth-child(2) {animation-range:entry 0% entry 83%}
+    .gallery .project:nth-child(3) {animation-range:entry 0% entry 95%}
+    .gallery .preview:not(:hover,:focus-visible){
+      animation:screen-approach linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 95%;
+    }
+  }
+}
+@keyframes scene-arrival {
+  from {translate:0 32px;scale:.965;opacity:.65}
+  to {translate:0;scale:1;opacity:1}
+}
+@keyframes screen-approach {
+  from {transform:perspective(900px) rotateX(14deg) rotateY(-6deg)}
+  to {transform:perspective(900px) rotateX(0deg) rotateY(0deg)}
+}
+
+/* The same landscape is masked at the valley, keeping the ridgeline intact. */
+#footer .foothills {display:none}
+.night-sky {position:absolute;inset:0;opacity:0;pointer-events:none;
+  background:linear-gradient(var(--deep) 0%,color-mix(in srgb,var(--deep) 83%,transparent) 45%,transparent 92%)}
+.starlight {position:absolute;inset:0 0 44%;container-type:size;overflow:hidden;mask-image:linear-gradient(transparent,currentColor 12% 80%,transparent)}
+.starlight::before {content:"";position:absolute;width:1.45px;height:1.45px;border-radius:50%;color:var(--ink);background:currentColor;box-shadow:var(--stars)}
+@media(prefers-reduced-motion:no-preference){
+  #footer .foothills {display:block;z-index:-1;mask-image:linear-gradient(transparent 65%,currentColor 84%,transparent 99%);
+    transform:translateY(calc(var(--depth,0px)*.2)) scale(1.065);transform-origin:center 12%}
+  #footer .ridge-clouds {transform:translateY(calc(var(--depth,0px)*.62))}
+  #footer .near-ridge {transform:translateY(calc(var(--depth,0px)*1.55))}
+  #footer .mist {translate:0 calc(var(--depth,0px)*1.25)}
+  .on-screen .night-sky {animation:alpine-night 26s ease-in-out infinite}
+  .on-screen .starlight::before {animation:star-pulse 4s ease-in-out infinite alternate}
+  #footer.still .night-sky,#footer.still .starlight::before {animation-play-state:paused}
+  #footer:is([data-weather=Rain],[data-weather=Storm]) .starlight {visibility:hidden}
+}
+@keyframes alpine-night {0%,12%,100% {opacity:0} 47%,66% {opacity:1}}
+@keyframes star-pulse {from {opacity:.6} to {opacity:1}}

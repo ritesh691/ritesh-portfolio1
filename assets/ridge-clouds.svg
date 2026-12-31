@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 200" preserveAspectRatio="none">
+  <defs>
+    <filter id="vapour" x="-10%" y="-40%" width="120%" height="180%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .028" numOctaves="5" seed="13" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="104" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="2.4"/>
+    </filter>
+    <radialGradient id="haze">
+      <stop stop-color="white"/>
+      <stop offset=".52" stop-color="white" stop-opacity=".71"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g fill="url(#haze)" filter="url(#vapour)">
+    <ellipse cx="226" cy="99" rx="203" ry="26"/>
+    <ellipse cx="315" cy="90" rx="105" ry="48"/>
+    <ellipse cx="395" cy="102" rx="128" ry="36"/>
+    <ellipse cx="461" cy="119" rx="199" ry="16"/>
+    <ellipse cx="684" cy="149" rx="219" ry="17"/>
+    <ellipse cx="846" cy="98" rx="130" ry="34"/>
+    <ellipse cx="952" cy="75" rx="130" ry="44"/>
+    <ellipse cx="1010" cy="103" rx="175" ry="24"/>
+  </g>
+</svg>

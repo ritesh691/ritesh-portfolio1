@@ -4,12 +4,28 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ritesh Prasad — Full-Stack Developer</title>
+  <link rel="canonical" href="https://www.ritesh-prasad.me/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.ritesh-prasad.me/">
+  <meta property="og:title" content="Ritesh Prasad — Full-Stack Developer">
+  <meta property="og:description" content="Explore my web and Android projects, from an internship search portal to an appointment scheduler.">
+  <meta property="og:image" content="https://www.ritesh-prasad.me/assets/portfolio-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ritesh Prasad, Full-Stack Developer, with his portrait at a stone archway">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ritesh Prasad — Full-Stack Developer">
+  <meta name="twitter:image" content="https://www.ritesh-prasad.me/assets/portfolio-preview.jpg">
   <meta name="description" content="Ritesh Prasad, full-stack developer and computer science student. Explore my web and Android projects, source code and contact details.">
   <meta name="theme-color" content="#071f20">
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="assets/cinema.css">
   <script defer src="script.js"></script>
   <script defer src="assets/contributions.js"></script>
+  <script defer src="assets/hero-motion.js"></script>
+  <link rel="stylesheet" href="assets/extras.css">
+  <script defer src="assets/extras.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -47,6 +63,7 @@
   </svg>
   <div class="opening" hidden>
     <div class="bookplate" aria-hidden="true">
+      <div class="lens-sweep"></div>
       <div class="opening-crest">
         <svg viewBox="0 0 140 140" class="crest-ring">
           <circle cx="70" cy="70" r="64" pathLength="1"/>
@@ -71,7 +88,7 @@
       cover.hidden = false;
       const events = new AbortController();
       const options = { signal: events.signal };
-      const fallback = setTimeout(dismiss, 2300);
+      const fallback = setTimeout(dismiss, 3000);
       function dismiss() {
         cover.hidden = true;
         clearTimeout(fallback);
@@ -96,6 +113,7 @@
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
         <a href="#skills">Skills</a>
+        <a href="#journey">Journey</a>
         <a href="#education">Education</a>
         <a href="#hackathons"><span class="events-full">Hackathons</span><span class="events-short">Events</span></a>
         <a href="#contact">Contact</a>
@@ -103,6 +121,9 @@
       <div class="utility">
         <a class="social" data-linkedin href="https://www.linkedin.com/in/ritesh-prasad-9a6a17342/"><svg aria-hidden="true"><use href="#in"/></svg>LinkedIn</a>
         <a class="social github" href="https://github.com/ritesh691"><svg aria-hidden="true"><use href="#git"/></svg>GitHub</a>
+        <button id="quick-open" type="button" aria-label="Open quick actions" aria-haspopup="dialog" aria-controls="quick" aria-keyshortcuts="Control+k Meta+k" title="Quick actions (Ctrl or ⌘ K)" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg><kbd>Ctrl K</kbd>
+        </button>
         <button id="music-toggle" type="button" aria-controls="portfolio-music" aria-label="Play music" hidden>
           <svg viewBox="0 0 38 20" aria-hidden="true">
             <path class="music-note" d="M7 15.5V5l11-2.5V13M7 8l11-2.5"/>
@@ -120,13 +141,25 @@
       </button>
       </div>
     </div>
-    <div class="reading-progress" aria-hidden="true"></div>
+    <div class="reading-progress" aria-hidden="true"><span></span></div>
   </header>
+  <aside class="social-rail" aria-label="Profile and contact shortcuts"></aside>
+  <dialog id="quick" aria-label="Quick actions">
+    <div class="quick-head">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/></svg>
+      <input type="search" autofocus aria-label="Search actions and sections" placeholder="Search actions and sections" autocomplete="off">
+      <button type="button" aria-label="Close quick actions">Esc</button>
+    </div>
+    <div class="quick-list"></div>
+    <p role="status" hidden>No matches. Try “projects” or “email”.</p>
+    <div class="quick-hint">↑ ↓ Navigate &nbsp; · &nbsp; Enter to select &nbsp; · &nbsp; Esc to close</div>
+  </dialog>
   <audio id="portfolio-music" controls preload="metadata" aria-label="Ishq Jalakar" hidden>
     <source src="./assets/audio/ishq-jalakar.mp3" type="audio/mpeg">
   </audio>
   <main id="main" tabindex="-1">
     <section class="hero" aria-labelledby="name">
+      <canvas class="constellation" aria-hidden="true"></canvas>
       <div class="photo portrait">
         <img src="assets/portfolio-photo.jpg" width="1280" height="1280" fetchpriority="high" alt="Ritesh Prasad in front of a stone arch at dusk">
       </div>
@@ -147,7 +180,12 @@
         </div>
         <div class="hero-foot">
           <p class="status" data-edit="Availability">Open to internships and full-time roles</p>
-          <span class="explore" aria-hidden="true">Scroll to explore <i></i></span>
+          <div class="hero-controls">
+            <button type="button" id="hero-motion" hidden aria-label="Pause background animation" title="Pause background animation">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M7 4l12 8-12 8z"/></svg>
+            </button>
+            <span class="explore" aria-hidden="true">Scroll to explore <i></i></span>
+          </div>
         </div>
       </div>
     </section>
@@ -195,17 +233,17 @@
           <article class="project" id="panel-0" aria-labelledby="project-0">
             <button type="button" class="preview bridge" aria-label="Open SkillBridge details" aria-haspopup="dialog" aria-controls="detail">
               <span class="artwork">
-                <span class="bridge-title" aria-hidden="true">SkillBridge</span>
-                <img src="assets/bridge.svg" alt="SkillBridge illustration of a bridge connecting a campus and a city">
+                <img src="assets/skillbridge-dashboard.png" alt="SkillBridge demo dashboard comparing internships by location and skill match">
+                <img class="second-view" src="assets/skillbridge-classic.png" alt="" loading="lazy">
               </span>
               <span class="enlarge"><svg aria-hidden="true"><use href="#out"/></svg></span>
             </button>
             <div class="project-text">
-              <p class="category">01 <span></span> Career portal</p>
+              <p class="category">01 <span></span> Career portal <b>Featured</b></p>
               <h3 id="project-0"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="SkillBridge project details">SkillBridge</button></h3>
               <p data-edit="SkillBridge description">Students can filter jobs and internships by location and skill match, save a college profile and follow listings to the original application.</p>
               <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>Express</li><li>MongoDB</li></ul>
-              <button type="button" class="notes-link" aria-label="Project notes for SkillBridge" aria-haspopup="dialog" aria-controls="detail">Project notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
+              <button type="button" class="notes-link" aria-label="Architecture and notes for SkillBridge" aria-haspopup="dialog" aria-controls="detail">Architecture &amp; notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
               <div class="links">
                 <a href="https://github.com/ritesh691/SkillBridge" aria-label="Source code for SkillBridge"><svg aria-hidden="true"><use href="#git"/></svg><span>Source code</span></a>
                 <a href="https://github.com/ritesh691/SkillBridge#run-locally" aria-label="Run locally for SkillBridge">Run locally <svg aria-hidden="true"><use href="#out"/></svg></a>
@@ -230,7 +268,7 @@
               <h3 id="project-1"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="TwitterC project details">TwitterC</button></h3>
               <p data-edit="TwitterC description">One Express API serves the web and Android apps. People can share posts in direct messages or send public links that open without an account.</p>
               <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>Express</li><li>MongoDB</li><li>Capacitor</li></ul>
-              <button type="button" class="notes-link" aria-label="Project notes for TwitterC" aria-haspopup="dialog" aria-controls="detail">Project notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
+              <button type="button" class="notes-link" aria-label="Architecture and notes for TwitterC" aria-haspopup="dialog" aria-controls="detail">Architecture &amp; notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
               <div class="links">
                 <a href="https://github.com/ritesh691/Twitter-clone" aria-label="Source code for TwitterC"><svg aria-hidden="true"><use href="#git"/></svg><span>Source code</span></a>
                 <a href="https://twitter-clone-weld-beta.vercel.app/" aria-label="Live demo for TwitterC">Live demo <svg aria-hidden="true"><use href="#out"/></svg></a>
@@ -255,7 +293,7 @@
               <h3 id="project-2"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="Appointment Scheduler project details">Appointment Scheduler</button></h3>
               <p data-edit="Appointment Scheduler description">Patients can find a time by department, book a visit and reschedule. The server checks availability again when a patient confirms a booking.</p>
               <ul class="tags"><li>HTML &amp; CSS</li><li>JavaScript</li><li>Node.js</li><li>Express</li></ul>
-              <button type="button" class="notes-link" aria-label="Project notes for Appointment Scheduler" aria-haspopup="dialog" aria-controls="detail">Project notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
+              <button type="button" class="notes-link" aria-label="Architecture and notes for Appointment Scheduler" aria-haspopup="dialog" aria-controls="detail">Architecture &amp; notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
               <div class="links">
                 <a href="https://github.com/ritesh691/Booking-Appointment-Website" aria-label="Source code for Appointment Scheduler"><svg aria-hidden="true"><use href="#git"/></svg><span>Source code</span></a>
                 <a href="https://github.com/ritesh691/Booking-Appointment-Website#installation" aria-label="Run locally for Appointment Scheduler">Run locally <svg aria-hidden="true"><use href="#out"/></svg></a>
@@ -274,7 +312,12 @@
     <section class="section toolkit" id="skills" aria-labelledby="skills-heading">
       <div class="wrap">
         <div class="section-head">
-          <h2 id="skills-heading">Technical <em>skills</em></h2>
+          <div class="skill-heading">
+            <h2 id="skills-heading">Technical <em>skills</em></h2>
+            <button type="button" id="jump-toggle" hidden aria-label="Pause skill icons" title="Pause skill icons">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M7 4l12 8-12 8z"/></svg>
+            </button>
+          </div>
           <div id="filters" aria-label="Filter skills" role="group" hidden></div>
         </div>
         <div class="skill-layout">
@@ -317,6 +360,46 @@
       </div>
       <div id="activity-view"></div>
       <noscript>Open my GitHub profile to explore my contribution history.</noscript>
+    </section>
+    <section class="wrap journey section" id="journey" aria-labelledby="journey-heading">
+      <div>
+        <p class="category">Education <span></span> Events <span></span> Projects</p>
+        <h2 id="journey-heading">My <em>journey</em></h2>
+        <div class="journey-photo" aria-hidden="true">
+          <img src="assets/rkgit-campus.jpg" loading="lazy" alt="">
+          <img src="assets/ai-summit-venue.jpeg" loading="lazy" alt="">
+          <img src="assets/hackwarts.jpeg" loading="lazy" alt="">
+          <img src="assets/vihaan-x.jpeg" loading="lazy" alt="">
+          <img src="assets/skillbridge-dashboard.png" loading="lazy" alt="">
+        </div>
+      </div>
+      <ol>
+        <li><details name="milestone" open>
+          <summary><small>2024–2028</small>Computer science at RKGIT</summary>
+          <p>I’m pursuing a B.Tech in Computer Science and Engineering at RKGIT in Ghaziabad.</p>
+          <a href="#education">View education ↘</a>
+        </details></li>
+        <li><details name="milestone">
+          <summary><small>17 February 2026</small>India AI Impact Summit Expo</summary>
+          <p>I visited the expo and saw humanoid robots, a sculpture built from circuit boards and the Google and OpenAI displays.</p>
+          <a href="#ai-summit">See the photo journal ↘</a>
+        </details></li>
+        <li><details name="milestone">
+          <summary><small>7 April 2026</small>Hackwarts</summary>
+          <p>I participated with Team Tech Titans in the hybrid hackathon organized by RKGIT’s CSE department and GFG Campus Body.</p>
+          <a href="#hackathons">View certificates ↘</a>
+        </details></li>
+        <li><details name="milestone">
+          <summary><small>IEEE DTU · Software track</small>Vihaan X</summary>
+          <p>I joined the Vihaan X software track at Delhi Technological University as part of Team ATRANGI BOYS.</p>
+          <a href="#hackathons">View participation details ↘</a>
+        </details></li>
+        <li><details name="milestone">
+          <summary><small>Personal projects</small>Building full-stack applications</summary>
+          <p>My projects explore different API design problems, from matching skills to job listings to checking whether a time slot is still available.</p>
+          <a href="#projects">Explore projects ↑</a>
+        </details></li>
+      </ol>
     </section>
     <section class="section education" id="education" aria-labelledby="education-heading">
       <div class="wrap">
@@ -551,6 +634,14 @@
       </section>
       <section id="contact" class="wrap contact-content" aria-labelledby="contact-heading">
         <div class="contact-intro">
+          <svg class="flight" viewBox="0 0 500 108" aria-hidden="true">
+            <path class="flight-route" d="M24 78C109 83 190 25 243 55S229 113 213 76S294 9 367 46Q406 71 462 24"/>
+            <g class="paper-plane" transform="translate(462 24) rotate(-40)">
+              <path d="M-22 -15 23 0 -22 15 -12 0Z" fill="currentColor" stroke-linejoin="round"/>
+              <path d="M-12 0 23 0 -14 7 -9 18Z" fill="var(--paper)" stroke-width="1.4"/>
+              <path d="M-12 0 -9 18 -3 6Z" fill="currentColor"/>
+            </g>
+          </svg>
           <h2 class="role" id="contact-heading">Contact</h2>
           <p data-edit="Contact message">Let’s work together.</p>
           <div class="contact-action">
@@ -577,8 +668,45 @@
       </section>
     </div>
   </main>
+  <dialog id="cv" aria-labelledby="cv-title">
+    <div class="modal-head"><strong id="cv-title">Ritesh Prasad · Résumé</strong><button type="button" aria-label="Close résumé" autofocus>×</button></div>
+    <div class="cv-tools">
+      <button type="button" aria-label="Zoom out">−</button>
+      <button type="button" aria-label="Fit to width" title="Fit to width">100%</button>
+      <button type="button" aria-label="Zoom in">+</button>
+      <a target="_blank" rel="noopener" href="assets/Ritesh-Prasad-Resume.pdf">Open PDF ↗</a>
+      <a download href="assets/Ritesh-Prasad-Resume.pdf">Download ↓</a>
+    </div>
+    <div class="cv-page" tabindex="0" role="region" aria-label="Résumé preview"><img loading="lazy" src="assets/resume-preview.png" alt="Ritesh Prasad’s résumé. Use Open PDF for selectable text."></div>
+  </dialog>
   <footer id="footer">
+    <label class="weather">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 19a5 5 0 0 1-1-10 7 7 0 0 1 13.7 1A4.5 4.5 0 0 1 18 19Z"/></svg>
+      <select aria-label="Landscape weather">
+        <option>Clouds</option><option>Clear</option><option>Snow</option><option>Rain</option><option>Storm</option>
+      </select>
+    </label>
+    <img class="mountain-view foothills" src="assets/alpine-dusk.jpg" alt="" width="1672" height="941" loading="lazy" decoding="async">
     <img class="mountain-view" src="assets/alpine-dusk.jpg" alt="" width="1672" height="941" loading="lazy" decoding="async">
+    <div class="sky-motion" aria-hidden="true">
+      <div class="night-sky"><div class="starlight"></div></div>
+      <canvas id="precipitation"></canvas>
+      <div class="mist"></div>
+      <div class="ridge-clouds"></div>
+      <div class="ridge-clouds near-ridge"></div>
+      <svg class="flock" viewBox="0 0 220 86">
+        <defs><path id="swift" d="M0 0Q7-1 11 5Q14 0 23-1Q16 1 11 8Q6 2 0 0Z"/></defs>
+        <g transform="translate(12 35) scale(.65)"><use href="#swift"/></g>
+        <g transform="translate(46 51) scale(.92)"><use href="#swift"/></g>
+        <g transform="translate(84 64)"><use href="#swift"/></g>
+        <g transform="translate(117 39) scale(.85)"><use href="#swift"/></g>
+        <g transform="translate(158 28) scale(.6)"><use href="#swift"/></g>
+        <g transform="translate(188 12) scale(.48)"><use href="#swift"/></g>
+      </svg>
+    </div>
+    <button type="button" class="sky-toggle" hidden aria-label="Pause landscape animation" title="Pause landscape animation">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M7 4l12 8-12 8z"/></svg>
+    </button>
     <div class="wrap">
       <div class="signature">
         <svg class="signature-seal" viewBox="0 0 100 100" aria-hidden="true">

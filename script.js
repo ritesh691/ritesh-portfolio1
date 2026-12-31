@@ -88,8 +88,14 @@ if (location.protocol === "file:") {
     const page = document.documentElement.cloneNode(true);
     renderSkills();
     page.querySelector(".mail-stream").replaceChildren();
+    page.querySelector(".mail-burst")?.remove();
+    page.querySelectorAll(".electric-edge,.meter").forEach(el=>el.remove());
+    page.querySelectorAll("[data-decode]").forEach(el=>el.removeAttribute("data-decode"));
     page.querySelector(".cameo").replaceWith(initialCameo.cloneNode(true));
     page.querySelector("#activity-view").replaceChildren();
+    page.querySelector(".social-rail").replaceChildren();
+    page.querySelector(".quick-list").replaceChildren();
+    page.querySelectorAll(".heart-trail,.click-wave").forEach(el=>el.remove());
     page.querySelector(".expo-gallery").classList.remove("moving");
     page.querySelector(".expo-controls").hidden=true;
     page.querySelector(".footer-theme").remove();
@@ -300,7 +306,7 @@ if (signatureButton && signatureButton.animate) {
       glide(stroke,{strokeDasharray:["1","1"],strokeDashoffset:["1","0"]},duration,delay,"linear");
       delay += duration;
     }
-    const trace = glide(strokes,[{opacity:.46},{opacity:.46}],delay);
+    const trace = glide(strokes,[{opacity:.15},{opacity:.15}],delay);
     trace.finished.then(() => pen.remove(), () => pen.remove());
   }
   signatureButton.addEventListener("click",signName);
@@ -319,7 +325,44 @@ const nav = document.querySelector("nav");
 const progress = document.querySelector(".reading-progress");
 const cover = document.querySelector(".portrait");
 const header = document.querySelector("header");
+const milestones = [...document.querySelectorAll(".journey li")];
+const landscape = document.querySelector("#footer");
+const skyToggle = landscape.querySelector(".sky-toggle");
+function updateLandscape() {
+  skyToggle.hidden=reducedMotion.matches;
+  const action=landscape.classList.contains("still")?"Play":"Pause";
+  skyToggle.title=action+" landscape animation";
+  skyToggle.setAttribute("aria-label",skyToggle.title);
+  scheduleTrack();
+}
+skyToggle.addEventListener("click",()=>{
+  landscape.classList.toggle("still");
+  updateLandscape();
+});
+reducedMotion.addEventListener("change",updateLandscape);
+document.querySelector(".journey").addEventListener("toggle",scheduleTrack,true);
+function trackScenery() {
+  const bounds=landscape.getBoundingClientRect();
+  if(!landscape.classList.contains("still")) {
+    const offset=Math.min(1,Math.max(0,(bounds.bottom-innerHeight)/bounds.height));
+    landscape.style.setProperty("--depth",reducedMotion.matches?"0px":(-offset*54)+"px");
+  }
+  const boxes=milestones.map(item=>item.getBoundingClientRect());
+  boxes.forEach(({top,height},index)=>{
+    const amount=(innerHeight*.66-top-25)/height;
+    milestones[index].style.setProperty("--draw",reducedMotion.matches?1:Math.min(1,Math.max(0,amount)));
+    milestones[index].classList.toggle("reached",amount>=0);
+  });
+}
 const navigation = [...nav.querySelectorAll("a")];
+const journeyScene=document.querySelector("#journey");
+const heroScene=document.querySelector(".hero");
+function sceneDepth(section) {
+  const box=section.getBoundingClientRect();
+  if(box.top>innerHeight || box.bottom<0) return;
+  const progress=(innerHeight-box.top)/(innerHeight+box.height);
+  section.style.setProperty("--camera",reducedMotion.matches?0:Math.round((progress-.5)*2000)/1000);
+}
 const sections = navigation.map(link=>document.querySelector(link.hash));
 let navFrame = 0, lastSection = -1;
 function trackSection() {
@@ -339,13 +382,22 @@ function trackSection() {
   if(active!==lastSection){
     navigation.forEach(a=>a.removeAttribute("aria-current"));
     selected.setAttribute("aria-current","location");
+    if (nav.scrollWidth>nav.clientWidth) {
+      nav.scrollTo({left:selected.offsetLeft-(nav.clientWidth-selected.offsetWidth)/2,behavior:reducedMotion.matches?"instant":"smooth"});
+    }
     lastSection=active;
   }
   nav.style.setProperty("--tab-size",selected.offsetWidth+"px");
   nav.style.setProperty("--tab-left",selected.offsetLeft+"px");
-  progress.style.setProperty("--progress",limit>0 ? Math.min(1,at/limit) : 0);
+  const fraction = limit>0 ? Math.min(1,at/limit) : 0;
+  progress.style.setProperty("--progress",fraction);
+  const percent = Math.round(fraction*100)+"%";
+  if (progress.firstElementChild.textContent !== percent) progress.firstElementChild.textContent = percent;
   const shift = reducedMotion.matches || innerWidth<=760 ? 0 : Math.min(at*.075,48);
   cover.style.setProperty("--shift",shift+"px");
+  trackScenery();
+  sceneDepth(journeyScene);
+  sceneDepth(landscape);
 }
 function scheduleTrack(){
   if(!navFrame) navFrame=requestAnimationFrame(trackSection);
@@ -355,16 +407,25 @@ window.addEventListener("resize",scheduleTrack);
 window.addEventListener("hashchange",scheduleTrack);
 document.fonts.ready.then(scheduleTrack);
 trackSection();
+updateLandscape();
 reducedMotion.addEventListener("change",()=>{
   if(reducedMotion.matches) transitions.forEach(a=>a.cancel());
   scheduleTrack();
 });
+function enterPortrait(){
+  if(heroScene.getBoundingClientRect().bottom<=0)return;
+  glide(cover,[{scale:"1.12",transformOrigin:"74% 38%"},{scale:"1",transformOrigin:"74% 38%"}],2150);
+  rise(heroScene.querySelector(".role"),0,16);
+  rise(document.querySelector("h1 span"),25,30);
+  rise(document.querySelector("h1 em"),100,34);
+  rise(document.querySelector(".lead"),190,22);
+  rise(document.querySelector(".actions"),255,16);
+}
 if(!location.hash || location.hash==="#top"){
-  rise(document.querySelector(".role"),0,9);
-  rise(document.querySelector("h1 span"),25,20);
-  rise(document.querySelector("h1 em"),90,26);
-  rise(document.querySelector(".lead"),140,14);
-  rise(document.querySelector(".actions"),175,10);
+  if(!openingCover.hidden){
+    const curtain=new MutationObserver(()=>{curtain.disconnect();enterPortrait()});
+    curtain.observe(openingCover,{attributeFilter:["hidden"]});
+  }else enterPortrait();
 }
 if ("IntersectionObserver" in window) {
   const entering=new IntersectionObserver(entries=>{
@@ -382,17 +443,28 @@ if ("IntersectionObserver" in window) {
             {transform:"none"}
           ],760,i===0 ? 125 : 0);
         });
-      } else rise(entry.target);
+      } else if (!CSS.supports("animation-timeline: view()") || entry.target.matches(".bio")) rise(entry.target);
     }
   },{threshold:0.05});
-  document.querySelectorAll(".section-head,.gallery,#activity-view,.skills,.academic-record,.certificate-entry,.bio,.showcase,.career-panel,.contact-intro").forEach(el=>entering.observe(el));
+  document.querySelectorAll(".section-head,.gallery,#activity-view,.skills,.academic-record,.certificate-entry,.bio,.showcase,.career-panel,.contact-intro,.journey details").forEach(el=>entering.observe(el));
+  const skyObserver=new IntersectionObserver(([entry])=>landscape.classList.toggle("on-screen",entry.isIntersecting));
+  skyObserver.observe(landscape);
 }
 
 const projects = [...document.querySelectorAll(".project")];
 const detail = document.querySelector("#detail");
 const story = document.querySelector("#story");
 let current = 0;
-function showProject(index) {
+function expandFrom(panel,source) {
+  if (!source || reducedMotion.matches) return;
+  const from=source.getBoundingClientRect(),to=panel.getBoundingClientRect();
+  const dx=from.left+from.width/2-to.left-to.width/2;
+  const dy=from.top+from.height/2-to.top-to.height/2;
+  const scale=Math.max(.24,Math.min(.86,from.width/to.width,from.height/to.height));
+  glide(panel,[{transform:`translate(${dx}px,${dy}px) scale(${scale})`,opacity:.64},
+    {transform:"translate(0,0) scale(1)",opacity:1}],520);
+}
+function showProject(index,source) {
   const direction=Math.sign(index-current);
   current = (index + projects.length) % projects.length;
   const project = projects[current];
@@ -407,14 +479,14 @@ function showProject(index) {
   visual.className = project.querySelector(".preview").classList[1];
   title.id = "project-title";
   document.querySelector("#count").textContent = "Project " + (current + 1) + " of " + projects.length;
-  story.replaceChildren(title,overview,tags,visual,
+  story.replaceChildren(title,overview,tags,buildArchitecture(current),visual,
     project.querySelector("template").content.cloneNode(true),
     project.querySelector(".links").cloneNode(true));
   if (!detail.open) {
     detail.showModal();
-    rise(detail,0,20);
+    expandFrom(detail,source || project.querySelector(".preview"));
   } else {
-    glide(story,[{transform:"translateX("+(direction*26)+"px)",opacity:.7},{transform:"translateX(0)",opacity:1}],340);
+    glide(story,[{transform:"translateX("+(direction*54)+"px)",opacity:.55},{transform:"translateX(0)",opacity:1}],420);
   }
   title.focus({preventScroll:true});
   story.scrollTop = 0;
@@ -432,7 +504,7 @@ document.querySelectorAll(".sample[data-project]").forEach(button=>{
     const index=projects.findIndex(project=>project.id===button.dataset.project);
     if(index<0) return;
     button.focus({preventScroll:true});
-    showProject(index);
+    showProject(index,button.querySelector(".sample-art"));
   });
 });
 document.querySelector("#previous").onclick = () => showProject(current-1);
@@ -469,6 +541,7 @@ if (typeof viewer.showModal==="function") {
     stage.scrollTo({left:0,top:0,behavior:"instant"});
   }
   function displayImage(i) {
+    const direction=Math.sign(i-index);
     index=(i+entries.length)%entries.length;
     const image=entries[index].querySelector("img").cloneNode();
     image.loading="eager";
@@ -478,8 +551,12 @@ if (typeof viewer.showModal==="function") {
     if (description) caption.replaceChildren(description.cloneNode(true));
     stage.replaceChildren(image);
     setZoom(false);
-    if (!viewer.open) viewer.showModal();
-    rise(image,0,10);
+    if (!viewer.open) {
+      viewer.showModal();
+      expandFrom(viewer,entries[index].querySelector("img"));
+    } else {
+      glide(image,[{opacity:.52,transform:"translateX("+direction*52+"px) scale(.96)"},{opacity:1,transform:"none"}],420);
+    }
   }
   function connectAlbum(selector,label,title="") {
     const album=[...document.querySelectorAll(selector)];
@@ -667,6 +744,7 @@ function renderSkills(){
     list.className="skill-list";
     for (const name of description.textContent.split(",").map(text=>text.trim()).filter(Boolean)) {
       const item=document.createElement("li");
+      item.style.setProperty("--beat",list.childElementCount);
       const label=document.createElement("span");
       label.textContent=name;
       item.append(technologyIcon(name),label);
@@ -676,6 +754,26 @@ function renderSkills(){
   }
 }
 renderSkills();
+const skillGrid=document.querySelector(".skills");
+const jumpToggle=document.querySelector("#jump-toggle");
+function syncJumps() {
+  const paused=skillGrid.classList.contains("jumps-paused");
+  jumpToggle.hidden=reducedMotion.matches;
+  jumpToggle.title=paused?"Resume skill icons":"Pause skill icons";
+  jumpToggle.setAttribute("aria-label",jumpToggle.title);
+  jumpToggle.classList.toggle("paused",paused);
+}
+jumpToggle.onclick=()=>{
+  skillGrid.classList.toggle("jumps-paused");
+  syncJumps();
+};
+syncJumps();
+reducedMotion.addEventListener("change",syncJumps);
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(([entry])=>{
+    skillGrid.classList.toggle("out-of-view",!entry.isIntersecting);
+  }).observe(skillGrid);
+}
 for (const tag of document.querySelectorAll(".project .tags li")) {
   const names=tag.textContent.split(" & ");
   tag.prepend(...names.map(technologyIcon));
@@ -692,6 +790,7 @@ function resetLetter(){
   for (const animation of mailAnimations) animation.cancel();
   mailAnimations.clear();
   stream.replaceChildren();
+  scene.querySelector(".mail-burst")?.remove();
 }
 function playLetter(){
   resetLetter();
@@ -707,26 +806,66 @@ function playLetter(){
     return animation;
   };
 
-  // Offset the next pass through each lane so the tokens fall separately.
-  const step=icons.size>6 ? 146 : 200;
-  const fall=870;
-  const start=490;
-  const closing=start+(icons.size-1)*step+fall;
-  const end=closing+940;
+  // Launch the selected skills in two fans, then gather them back into the pocket.
+  const burst=document.createElement("div");
+  burst.className="mail-burst";
+  scene.prepend(burst);
+  const outer=icons.size>9 ? Math.ceil(icons.size*.56) : icons.size;
+  const closing=2360+icons.size*54;
+  const end=closing+1600;
+  function firework(at,origin,radius,count) {
+    for(let j=0;j<count;j++){
+      const ray=document.createElement("i");
+      ray.className=j%3===0?"glint":"ray";
+      ray.style.top=origin;
+      burst.append(ray);
+      const angle=j*360/count;
+      const reach=radius*(.73+.26*Math.cos(j*2.4));
+      const pose=(d,k)=>`rotate(${angle}deg) translateY(-${d}cqw) scale(${k})`;
+      animate(ray,[
+        {transform:pose(3,.1),opacity:0,easing:"ease-out"},
+        {transform:pose(reach*.72,1),opacity:1,offset:.43,easing:"ease-out"},
+        {transform:pose(reach,.2),opacity:0}
+      ],750+(j%4)*48,at+(j%3)*22);
+    }
+    for (let j=0;j<2;j++) {
+      const halo=document.createElement("i");
+      halo.className="halo";
+      halo.style.top=origin;
+      burst.append(halo);
+      animate(halo,[
+        {transform:"translate(-50%,-50%) scale(.12)",opacity:.95,easing:"ease-out"},
+        {transform:"translate(-50%,-50%) scale(1)",opacity:0}
+      ],710,at+j*105);
+    }
+  }
+  firework(390,"44%",42,32);
+  firework(closing+695,"55%",48,45);
+  animate(scene.querySelector(".postmark"),[{opacity:1},{opacity:.15,offset:.16},{opacity:.15,offset:closing/end},{opacity:1}],end);
   let i=0;
   for (const icon of icons.values()) {
     const token=document.createElement("span");
     token.className="token";
-    const lane=[1,3,0,2][i%4];
-    token.style.left=(5+lane*24)+"%";
     token.append(icon.cloneNode(true));
     stream.append(token);
-    const angle=(lane%2===0 ? -1 : 1)*(12+i%4*5);
+    const inner=i>=outer;
+    const count=inner?icons.size-outer:outer;
+    const slot=inner?i-outer:i;
+    const angle=(count===1?0:slot/(count-1)-.5)*Math.min(2.96,(count-1)*(inner?.5:.38));
+    const x=Math.sin(angle)*(inner?28:43);
+    const y=-Math.cos(angle)*(inner?19:32);
+    const pose=(dx,dy,r,k)=>`translate(${dx}cqw,${dy}cqw) rotate(${r}deg) scale(${k})`;
+    const launch=440+i*32;
+    const gather=1850+i*54;
+    const duration=gather+510-launch;
     animate(token,[
-      {transform:"translateY(-311%) rotate("+angle+"deg) scale(.62)",opacity:0,easing:"ease-out"},
-      {transform:"translateY(-263%) rotate("+angle+"deg) scale(1)",opacity:1,offset:.2,easing:"cubic-bezier(.33,.08,.66,.67)"},
-      {transform:"translateY(228%) rotate("+(-angle*.46)+"deg)",opacity:1}
-    ],fall,start+i*step);
+      {transform:pose(0,12,angle*95,.3),opacity:0},
+      {transform:pose(x*.22,0,angle*55,.68),opacity:1,offset:140/duration,easing:ease},
+      {transform:pose(x*1.02,y-1,angle*14,1.07),offset:685/duration,easing:"ease-in-out"},
+      {transform:pose(x,y,angle*9,1),offset:(gather-launch)/duration,easing:"ease-in"},
+      {transform:pose(x*.33,3,-angle*16,.73),opacity:1,offset:1-140/duration},
+      {transform:pose(0,18,0,.35),opacity:0}
+    ],duration,launch);
     i++;
   }
 
@@ -750,8 +889,10 @@ function playLetter(){
   const stamp=animate(seal,[
     {opacity:1,transform:"scale(1)"},
     {opacity:0,transform:"scale(.64)",offset:150/end},
-    {opacity:0,transform:"scale(1.36)",offset:(closing+500)/end,easing:"ease-in"},
-    {opacity:1,transform:"scale(.93)",offset:(closing+740)/end,easing:ease},
+    {opacity:0,transform:"scale(2.1) rotate(-28deg)",offset:(closing+500)/end,easing:"ease-in"},
+    {opacity:1,transform:"scale(.84)",offset:(closing+710)/end,easing:ease},
+    {opacity:1,transform:"scale(1.1)",offset:(closing+840)/end,easing:ease},
+    {opacity:1,transform:"scale(1)",offset:(closing+1030)/end},
     {opacity:1,transform:"scale(1)"}
   ],end);
   stamp.onfinish=()=>{ if (mailAnimations.has(stamp)) resetLetter(); };
@@ -852,6 +993,24 @@ reducedMotion.addEventListener("change",clearFluid);
 
 // The native cursor handles the hit point. The decorative ring never captures input.
 const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+// Keep each button's hit area stable and limit the attraction to a few pixels.
+for (const target of document.querySelectorAll(".actions .button,.compose-email,.footer-dock :is(a,button),.gallery .project")) {
+  const spotlight=target.matches(".project");
+  function release() {
+    target.style.removeProperty("--mx");
+    target.style.removeProperty("--my");
+  }
+  target.addEventListener("pointermove",event=>{
+    if(!motion.matches || event.pointerType!=="mouse") return;
+    const rect=target.getBoundingClientRect();
+    const dx=event.clientX-rect.left, dy=event.clientY-rect.top;
+    target.style.setProperty("--mx",(spotlight?dx:(dx/rect.width-.5)*10)+"px");
+    target.style.setProperty("--my",(spotlight?dy:(dy/rect.height-.5)*7)+"px");
+  });
+  target.addEventListener("pointerleave",release);
+  target.addEventListener("pointercancel",release);
+  motion.addEventListener("change",release);
+}
 const ring = document.createElement("div");
 ring.className = "pointer-ring";
 ring.setAttribute("aria-hidden","true");
@@ -883,7 +1042,7 @@ document.addEventListener("pointermove",event => {
     return;
   }
   ring.classList.add("visible");
-  ring.classList.toggle("over",!!event.target.closest("a,button"));
+  ring.classList.toggle("over",!!event.target.closest("a,button,summary"));
   const target=event.target.closest(".preview");
   if (target!==card && card) card.removeAttribute("style");
   card=target;
@@ -891,8 +1050,8 @@ document.addEventListener("pointermove",event => {
     const rect=card.getBoundingClientRect();
     const dx=(aimX-rect.left)/rect.width-.5;
     const dy=(aimY-rect.top)/rect.height-.5;
-    card.style.setProperty("--tiltX",(-Math.max(-.5, Math.min(.5,dy))*3)+"deg");
-    card.style.setProperty("--tiltY",(Math.max(-.5, Math.min(.5,dx))*3)+"deg");
+    card.style.setProperty("--tiltX",(-Math.max(-.5, Math.min(.5,dy))*14)+"deg");
+    card.style.setProperty("--tiltY",(Math.max(-.5, Math.min(.5,dx))*17)+"deg");
   }
   if (!frame) frame=requestAnimationFrame(animatePointer);
 });
@@ -901,3 +1060,101 @@ document.documentElement.addEventListener("pointerleave",resetPointer);
 window.addEventListener("blur",resetPointer);
 window.addEventListener("scroll",resetPointer,{passive:true});
 motion.addEventListener("change",resetPointer);
+
+document.addEventListener("pointerdown",event=>{
+  if (!motion.matches || event.pointerType!=="mouse" || event.button!==0 ||
+      event.target.closest("dialog,input,textarea,[contenteditable]")) return;
+  const wave=document.createElement("i");
+  wave.className="click-wave";
+  wave.setAttribute("aria-hidden","true");
+  wave.style.left=event.clientX+"px";
+  wave.style.top=event.clientY+"px";
+  document.body.append(wave);
+  const ripple=wave.animate([{transform:"scale(.14)",opacity:.95},{transform:"scale(1)",opacity:0}],{duration:480,easing:"ease-out"});
+  ripple.onfinish=ripple.oncancel=()=>wave.remove();
+});
+
+// Use the same destinations as the footer and header, including local edits.
+(() => {
+  const rail=document.querySelector(".social-rail");
+  const palette=document.querySelector("#quick");
+  const trigger=document.querySelector("#quick-open");
+  const search=palette.querySelector("input");
+  const list=palette.querySelector(".quick-list");
+  const empty=palette.querySelector("[role=status]");
+  const profiles=[...document.querySelectorAll(".footer-dock a")];
+  const names=["GitHub","LinkedIn","Email","View Resume"];
+  profiles.forEach((link,i)=>{
+    const copy=link.cloneNode(true);
+    copy.setAttribute("aria-label",names[i]);
+    copy.dataset.label=names[i];
+    rail.append(copy);
+  });
+  function add(label,source,icon) {
+    const row=document.createElement(source?"a":"button");
+    if (source) {
+      row.href=source.getAttribute("href");
+      if (source.target) {row.target=source.target;row.rel="noopener";}
+    } else row.type="button";
+    row.append(icon.cloneNode(true),document.createTextNode(label));
+    row.addEventListener("click",()=>{
+      palette.close();
+      if (!source) theme.click();
+    });
+    list.append(row);
+  }
+  const available=()=>[...list.children].filter(row=>!row.hidden);
+  search.addEventListener("input",()=>{
+    const term=search.value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    for(const row of list.children) row.hidden=!row.textContent.toLowerCase().includes(term);
+    empty.hidden=available().length>0;
+    list.scrollTop=0;
+  });
+  function openActions(){
+    if (document.querySelector("dialog[open]")) return;
+    resetPointer();
+    search.value="";
+    list.replaceChildren();
+    empty.hidden=true;
+    const arrow=document.querySelector(".project .notes-link svg");
+    const profile=i=>add(names[i],profiles[i],profiles[i].querySelector("svg"));
+    profile(3);
+    add("Explore projects",nav.querySelector('[href="#projects"]'),arrow);
+    [0,1,2].forEach(profile);
+    add("Toggle theme",null,theme.querySelector("svg.sun"));
+    for (const link of navigation) {
+      if(link.hash==="#projects") continue;
+      add(link.hash==="#hackathons"?"Hackathons":link.textContent,link,arrow);
+    }
+    palette.showModal();
+    list.scrollTop=0;
+    glide(palette,[{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"none"}],180);
+  }
+  trigger.hidden=false;
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) trigger.querySelector("kbd").textContent="⌘ K";
+  trigger.addEventListener("click",openActions);
+  palette.querySelector("button").onclick=()=>palette.close();
+  palette.addEventListener("click",event=>{
+    if (event.target===palette) palette.close();
+  });
+  document.addEventListener("keydown",event=>{
+    if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==="k" && !event.altKey && !event.shiftKey) {
+      if (!palette.open && document.querySelector("dialog[open]")) return;
+      event.preventDefault();
+      if (!event.repeat) palette.open ? palette.close() : openActions();
+    }
+  });
+  palette.addEventListener("keydown",event=>{
+    const rows=available();
+    if (event.key==="Enter" && event.target===search) {
+      event.preventDefault();
+      rows[0]?.click();
+    }
+    if (!rows.length || !["ArrowDown","ArrowUp"].includes(event.key)) return;
+    event.preventDefault();
+    const index=rows.indexOf(document.activeElement);
+    const next=index+(event.key==="ArrowDown"?1:-1);
+    if (index===-1) (next===0?rows[0]:rows.at(-1)).focus();
+    else (rows[next]||search).focus();
+  });
+})();

@@ -1,0 +1,95 @@
+/* Seven scenes share the site's existing colour tokens. */
+.ridge-clouds {
+  position:absolute;left:-17%;width:268%;top:43%;height:23%;
+  background:color-mix(in srgb,var(--ink) 76%,var(--accent));
+  mask:url("ridge-clouds.svg") left center / 50% 100% repeat-x;
+  opacity:.58;animation:ridge-drift 54s linear infinite
+}
+[data-theme=light] .ridge-clouds {background:var(--paper)}
+.near-ridge {
+  left:-7%;top:53%;height:21%;scale:-1 1;opacity:.39;
+  animation-duration:34s
+}
+/* Each layer travels exactly one repeat, so the clouds never stop or reverse. */
+@keyframes ridge-drift {from {translate:-50% 0}to {translate:0 0}}
+@media(max-width:760px){
+  .ridge-clouds {animation-duration:40s}
+  .near-ridge {animation-duration:25s}
+}
+footer:is(.still,:not(.on-screen)) .ridge-clouds {animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){
+  footer .sky-motion {display:block}
+  .sky-motion .mist,.sky-motion .flock {display:none}
+  .ridge-clouds {animation:none}
+}
+.opening::before,.opening::after {
+  background:radial-gradient(ellipse 88% 75% at 100% 46%,var(--sky),var(--deep));
+  animation-delay:1.74s;animation-duration:.82s
+}
+.opening .bookplate {animation-delay:1.53s}
+.opening .opening-crest {box-shadow:0 0 70px color-mix(in srgb,var(--accent) 25%,transparent)}
+.opening button {animation-delay:1.52s}
+.opening .bookplate p {animation:cinema-name 1.12s .18s var(--ease) both}
+.opening .bookplate span {animation-delay:.57s}
+.lens-sweep {position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lens-sweep::before {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(112deg,transparent 40%,color-mix(in srgb,var(--accent) 16%,transparent) 49%,transparent 58%);
+  animation:cross-light 1.64s ease-in-out both
+}
+.lens-sweep::after {
+  content:"";position:absolute;inset:39% 6% auto;height:1px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  animation:flare 1.55s ease-in-out both
+}
+@keyframes cinema-name {
+  from {opacity:0;letter-spacing:.035em;filter:blur(7px);translate:0 18px}
+  to {opacity:1;letter-spacing:-.05em;filter:none;translate:none}
+}
+@keyframes cross-light {from {translate:-80%} to {translate:80%}}
+@keyframes flare {0%,100% {opacity:0;scale:0 1} 55% {opacity:.82;scale:1 1}}
+#detail {width:min(93vw,960px)}
+#detail #story img {max-height:57svh;object-fit:contain;background:var(--surface)}
+#detail::backdrop,#certificate-viewer::backdrop {backdrop-filter:blur(8px)}
+.journey li:not(:last-child)::after {width:2px;box-shadow:0 0 10px var(--accent)}
+.journey li.reached summary::before {box-shadow:0 0 0 4px var(--line),0 0 14px var(--accent)}
+.journey li:has([open]) summary::before {outline:1px solid var(--accent);outline-offset:5px}
+.journey-photo img {transition:opacity .48s ease,scale .85s var(--ease)}
+/* Film perforations move with each original frame, including when paused. */
+.expo-gallery {padding-block:0}
+@media(min-width:1121px){
+  .expo-gallery {width:min(86%,1200px);--step:33.333333%;border-radius:8px}
+}
+.expo-photo {position:relative;padding-block:27px;background:var(--deep)}
+.expo-photo::before,.expo-photo::after {
+  content:"";position:absolute;left:0;right:0;height:8px;opacity:.7;
+  background:linear-gradient(90deg,transparent 25%,var(--strong) 25% 75%,transparent 75%) 0 0 / 5% 100%
+}
+.expo-photo::before {top:9px}
+.expo-photo::after {bottom:9px}
+.expo-photo a {border-radius:2px;padding:3px;aspect-ratio:1.22}
+.expo-photo figcaption {margin-top:13px;font-size:.92rem}
+.expo-photo figcaption div {padding-bottom:4px}
+@media (prefers-reduced-motion:no-preference) {
+  body:has(.opening:not([hidden])) .portrait {scale:1.12;transform-origin:74% 38%}
+  .journey-photo img {scale:1.09}
+  .journey-photo {translate:0 calc(var(--camera,0) * -24px)}
+  .journey:has(li:nth-child(1) [open]) img:first-child,
+  .journey:has(li:nth-child(2) [open]) img:nth-child(2),
+  .journey:has(li:nth-child(3) [open]) img:nth-child(3),
+  .journey:has(li:nth-child(4) [open]) img:nth-child(4),
+  .journey:has(li:nth-child(5) [open]) img:nth-child(5) {scale:1}
+  .expo-photo img {transition:transform .85s var(--ease)}
+  .expo-photo a:is(:hover,:focus-visible) img {transform:scale(1.075)}
+  footer:not(.still) .mountain-view {scale:calc(1.04 - var(--camera,0) * .04)}
+  footer:not(.still) .signature-seal {translate:0 calc(var(--camera,0) * 18px)}
+  footer.on-screen .signature>span {animation:credit-rise 1.3s .4s var(--ease) backwards}
+  @keyframes credit-rise {from {opacity:.25;translate:0 14px}to {opacity:1;translate:0 0}}
+}
+@media(max-width:760px){
+  .opening .bookplate p {font-size:min(12vw,9svh)}
+  .expo-photo figcaption {font-size:.86rem}
+}
+@media(prefers-reduced-motion:reduce){
+  .journey-photo img {transition:none}
+}
