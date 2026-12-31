@@ -248,7 +248,19 @@ h1 em {margin-left:.43em;letter-spacing:-.021em;font-weight:380}
 .text-link:hover::after,.sub-link:hover::after,.notes-link:hover::after {transform:scaleX(.65)}
 .text-link svg,.sub-link svg {width:16px;height:16px;color:var(--accent)}
 .hero-foot {position:relative;gap:20px;color:var(--ink);padding:23px 0 28px;border-top:1px solid var(--line)}
-.status {font-size:.89rem;gap:12px;font-weight:500}
+.status {position:relative;font-size:.89rem;gap:12px;font-weight:500}
+.status .heart-trail {
+  position:absolute;left:7.5px;top:50%;width:0;height:0;
+  pointer-events:none;user-select:none;z-index:2
+}
+.heart-trail svg {
+  position:absolute;top:-8px;left:-8px;width:16px;height:16px;
+  fill:currentColor;stroke:none;opacity:0;
+  filter:drop-shadow(0 1px 4px color-mix(in srgb,currentColor 30%,transparent))
+}
+@media (max-width:760px) {
+  .status .heart-trail {transform:scale(.85,.85)}
+}
 .status::before {content:"";flex:none;width:7px;height:7px;margin-left:4px;background:var(--green);border-radius:50%;box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 12%,transparent)}
 .explore {font-size:.64rem;letter-spacing:.19em;gap:14px;color:var(--ink)}
 .explore i {height:24px;width:1px;position:relative;display:block;overflow:hidden;background:var(--strong)}

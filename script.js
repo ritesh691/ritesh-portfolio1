@@ -207,6 +207,59 @@ theme.onclick = () => {
 };
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Float from the availability dot once per entrance, after the opening cover.
+function watchAvailability() {
+  if (!window.IntersectionObserver || !Element.prototype.animate) return;
+  const observer = new IntersectionObserver(entries => {
+    for (const {target, intersectionRatio} of entries) {
+      const old = target.querySelector(".heart-trail");
+      if (intersectionRatio < .5) {
+        old?.remove();
+        continue;
+      }
+      if (old || reducedMotion.matches || !/^open to\b/i.test(target.textContent.trim())) continue;
+      const trail = document.createElement("span");
+      const rise = target.closest(".hero-foot") ? (innerWidth <= 760 ? .54 : .72) : .3;
+      trail.className = "heart-trail";
+      trail.setAttribute("aria-hidden", "true");
+      target.append(trail);
+      const heart = "M12 21C9 18 1 13 1 7.5A6 6 0 0 1 12 4.5A6 6 0 0 1 23 7.5C23 13 15 18 12 21Z";
+      const star = "M12 0Q13 11 23 12Q13 13 12 24Q11 13 1 12Q11 11 12 0";
+      [12,-9,30,4,20,-5,35].forEach((x,i) => {
+        const sparkle = i % 2;
+        const icon = document.createElementNS("http://www.w3.org/2000/svg","svg");
+        icon.setAttribute("viewBox","0 0 24 24");
+        icon.innerHTML = '<path d="' + (sparkle ? star : heart) + '"/>';
+        icon.style.color = sparkle ? "var(--gold, #eab453)" : i % 4 ? "var(--green)" : "#22b578";
+        trail.append(icon);
+        const size = sparkle ? .65 : 1.08 - i * .05;
+        icon.animate([
+          {opacity:0,transform:"translateY(-4px) scale(.15)"},
+          {opacity:1,transform:`translate(${x*.4}px,-${10+18*rise}px) rotate(-12deg) scale(${size})`,offset:.22},
+          {opacity:.87,transform:`translate(${x+6}px,-${10+49*rise}px) rotate(13deg) scale(${size*.88})`,offset:.62},
+          {opacity:0,transform:`translate(${x}px,-${10+(82+i*2)*rise}px) rotate(-8deg) scale(.4)`}
+        ],{duration:2150,delay:i*310}).onfinish = () => {
+          icon.remove();
+          if (!trail.childElementCount) trail.remove();
+        };
+      });
+    }
+  },{threshold:.5});
+  document.querySelectorAll(".status").forEach(el => observer.observe(el));
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) document.querySelectorAll(".heart-trail").forEach(el => el.remove());
+  });
+}
+const openingCover = document.querySelector(".opening");
+if (openingCover && !openingCover.hidden) {
+  const dismissal = new MutationObserver(() => {
+    if (!openingCover.hidden) return;
+    dismissal.disconnect();
+    watchAvailability();
+  });
+  dismissal.observe(openingCover,{attributeFilter:["hidden"]});
+} else watchAvailability();
 const ease = "cubic-bezier(.2,.75,.22,1)";
 const transitions = new Set();
 function glide(node,frames,duration=460,delay=0,easing=ease) {
