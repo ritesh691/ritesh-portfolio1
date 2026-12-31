@@ -208,14 +208,19 @@ theme.onclick = () => {
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
-// Float from the availability dot once per entrance, after the opening cover.
+// Loop while the availability dot is visible, reusing the same seven icons.
 function watchAvailability() {
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
+  function stopTrail(trail) {
+    if (!trail) return;
+    trail.getAnimations({subtree:true}).forEach(animation => animation.cancel());
+    trail.remove();
+  }
   const observer = new IntersectionObserver(entries => {
     for (const {target, intersectionRatio} of entries) {
       const old = target.querySelector(".heart-trail");
       if (intersectionRatio < .5) {
-        old?.remove();
+        stopTrail(old);
         continue;
       }
       if (old || reducedMotion.matches || !/^open to\b/i.test(target.textContent.trim())) continue;
@@ -239,17 +244,17 @@ function watchAvailability() {
           {opacity:1,transform:`translate(${x*.4}px,-${10+18*rise}px) rotate(-12deg) scale(${size})`,offset:.22},
           {opacity:.87,transform:`translate(${x+6}px,-${10+49*rise}px) rotate(13deg) scale(${size*.88})`,offset:.62},
           {opacity:0,transform:`translate(${x}px,-${10+(82+i*2)*rise}px) rotate(-8deg) scale(.4)`}
-        ],{duration:2150,delay:i*310}).onfinish = () => {
-          icon.remove();
-          if (!trail.childElementCount) trail.remove();
-        };
+        ],{duration:2800,delay:i*400,iterations:Infinity});
       });
     }
   },{threshold:.5});
-  document.querySelectorAll(".status").forEach(el => observer.observe(el));
-  reducedMotion.addEventListener("change", () => {
-    if (reducedMotion.matches) document.querySelectorAll(".heart-trail").forEach(el => el.remove());
-  });
+  function syncTrails() {
+    observer.disconnect();
+    document.querySelectorAll(".heart-trail").forEach(stopTrail);
+    if (!reducedMotion.matches) document.querySelectorAll(".status").forEach(el => observer.observe(el));
+  }
+  syncTrails();
+  reducedMotion.addEventListener("change", syncTrails);
 }
 const openingCover = document.querySelector(".opening");
 if (openingCover && !openingCover.hidden) {
