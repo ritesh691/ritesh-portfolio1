@@ -138,7 +138,7 @@ function setupMusic() {
   const cancelStartup = () => startup.abort();
   // A fresh browser may require a user gesture. Never restart after a manual pause.
   function startMusic(event) {
-    if (document.hidden || startup.signal.aborted || toggle.contains(event?.target)) return;
+    if (document.hidden || startup.signal.aborted || toggle.contains(event?.target) || event?.target?.closest?.("#click-sounds")) return;
     if (event?.type === "keydown" && (event.repeat || !["Enter"," "].includes(event.key))) return;
     audio.play().catch(error => {
       if (error.name !== "NotAllowedError") cancelStartup();

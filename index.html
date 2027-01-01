@@ -30,6 +30,8 @@
   <script defer src="assets/showcase.js"></script>
   <link rel="stylesheet" href="assets/nature.css">
   <script defer src="assets/nature.js"></script>
+  <link rel="stylesheet" href="assets/skill-toys.css">
+  <script defer src="assets/skill-toys.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -371,10 +373,16 @@
                 <div class="seal"><svg class="monogram"><use href="#crest"/></svg></div>
               </div>
             </div>
-            <button type="button" id="replay" hidden aria-label="Replay animation of skill icons">
+            <div class="toy-controls">
+          <button type="button" id="replay" hidden aria-label="Replay animation of skill icons">
               <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 .6 6M4 4v6h6"/></svg>
               Replay animation
             </button>
+          <button type="button" hidden id="click-sounds" aria-label="Button sounds" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="quiet" d="m16 10 5 5m-5 0 5-5"/><path class="audible" d="M16 9q3 3 0 6m3-9q6 6 0 12"/></svg>
+            <span>Clicks off</span>
+          </button>
+          </div>
           </div>
         </div>
       </div>
