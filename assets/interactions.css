@@ -1,0 +1,112 @@
+/* A single travelling highlight. The active dot stays tied to scroll position. */
+.bar nav[data-flow] {isolation:isolate}
+/* Let labels remain sharp and the scan line act as its own pointer. */
+body:has(.footer-dock:hover,.bar nav:hover,#xray:hover,.scanning .preview:hover) .pointer-ring.visible {opacity:0}
+.bar nav[data-flow]::before {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  left:var(--flow-left);right:var(--flow-right);top:var(--flow-top);height:32px;
+  margin-inline:calc(-1 * var(--flow-pad));border-radius:999px;
+  background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 15%,transparent),
+    color-mix(in srgb,var(--accent) 6%,transparent));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 29%,transparent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .bar nav[data-flow]::before {
+    transition:left .38s var(--ease) var(--lag-l,0s),right .38s var(--ease) var(--lag-r,0s),top .32s var(--ease);
+  }
+  .bar nav[data-flow=snap]::before {transition:none}
+  .bar nav[data-flow=right] {--lag-l:65ms}
+  .bar nav[data-flow=left] {--lag-r:65ms}
+}
+
+.project-tools {display:flex;align-items:center;gap:clamp(14px,2vw,28px);flex-wrap:wrap}
+#xray {
+  min-height:44px;gap:8px;padding:0 13px;border-radius:24px;border:1px solid var(--strong);
+  color:var(--ink);background:var(--surface);font-size:.88rem;font-weight:600;
+}
+#xray svg {width:18px;height:18px;color:var(--accent)}
+#xray span {width:28px;height:16px;border-radius:12px;background:var(--strong);padding:3px}
+#xray span::before {content:"";display:block;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+#xray:hover,#xray[aria-pressed=true] {border-color:var(--accent);color:var(--accent)}
+#xray[aria-pressed=true] span {background:var(--accent)}
+#xray[aria-pressed=true] span::before {background:var(--accent-ink);transform:translateX(12px)}
+@media(max-width:680px){
+  .work .section-head .project-tools {justify-content:space-between;width:100%;gap:6px;margin-top:12px}
+  #xray {padding:0 10px;font-size:.8rem;gap:6px}
+}
+
+/* Scan across an unmodified screenshot. Keep both Play and Details available. */
+.stack-map {
+  position:absolute;inset:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(circle at 1px 1px,var(--line) .8px,transparent 1px) 0 0/13px 13px,
+    linear-gradient(120deg,var(--surface),var(--paper));
+  color:var(--ink);clip-path:inset(0 100% 0 0);
+}
+.scanning .stack-map {clip-path:inset(0 calc(100% - var(--scan,100%)) 0 0)}
+.stack-map::after {
+  content:"";position:absolute;top:0;bottom:0;width:2px;left:-3px;
+  background:var(--accent);box-shadow:0 0 9px var(--accent),0 0 22px var(--accent);
+}
+.scanning .stack-map::after {left:calc(var(--scan,105%) - 2px)}
+.stack-trace {
+  position:absolute;inset:4% 5% 51px 8%;display:grid;grid-template-rows:repeat(3,1fr);
+  text-align:left;
+}
+.stack-row {
+  display:flex;align-items:center;gap:2.7cqw;position:relative;
+  padding-left:4cqw;
+}
+.stack-row:not(:last-child)::before {
+  content:"";position:absolute;left:0;top:50%;height:100%;width:1px;background:var(--strong);
+}
+.stack-row::after {
+  content:"";position:absolute;left:0;translate:-50% 0;width:6px;height:6px;
+  border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--line),0 0 9px var(--accent);
+}
+.stack-row > span:first-child {
+  display:flex;align-items:center;flex:1;gap:2cqw;font:650 clamp(.59rem,3.1cqw,.75rem)/1 var(--sans);
+  color:var(--accent);letter-spacing:.08em;text-transform:uppercase;
+}
+.stack-row > span:first-child::after {content:"";flex:1;border-top:1px dashed var(--strong)}
+.stack-part {display:flex;align-items:center;gap:1.3cqw;font:550 clamp(.66rem,3.85cqw,.95rem)/1 var(--sans)}
+.stack-part .tech {width:5.2cqw;height:5.2cqw}
+.scanning .demo-frame .preview {transform:none;animation:none}
+.scanning .demo-frame .artwork {transform:none!important}
+@media(prefers-reduced-motion:no-preference){
+  #xray span::before {transition:transform .26s var(--ease)}
+  .stack-map {transition:clip-path .46s var(--ease)}
+  .stack-map::after {transition:left .46s var(--ease)}
+  .scanning .stack-map.scrubbing,.scanning .stack-map.scrubbing::after {transition-duration:.09s}
+}
+
+/* Keep the actual links in the dock. Their own accessible names become labels. */
+@media (min-width:380px) and (prefers-reduced-motion:no-preference) {
+  #footer .footer-dock :is(a,button) {
+    --diameter:clamp(44px,4vw,50px);
+    width:auto;min-width:var(--diameter);gap:0;
+    padding-inline:calc((var(--diameter) - 22px) / 2);
+  }
+  #footer .footer-dock :is(a,button)::before {
+    border-radius:99px;transition:transform .35s var(--ease),background .2s,border-color .2s;
+  }
+  #footer .footer-dock :is(a,button)::after {
+    position:static;max-width:0;overflow:hidden;padding:0;border:0;
+    background:transparent;color:inherit;transform:translateY(var(--lift));
+    transition:max-width .36s var(--ease),padding .36s var(--ease),opacity .14s,transform .35s var(--ease);
+  }
+  #footer .footer-dock :is(a,button):is(:hover,:focus-visible) {
+    --lift:-5px;--size:1;--tilt:0deg;
+  }
+  #footer .footer-dock :is(a,button):is(:hover,:focus-visible)::after {
+    max-width:100px;padding-inline:8px 4px;transform:translateY(var(--lift));opacity:1;
+  }
+  #footer .footer-dock :is(a,button):is(:hover,:focus-visible) svg {transform:translateY(var(--lift)) scale(1.08)}
+  #footer .footer-dock :is(a,button):focus-visible {
+    --lift:0px;border-radius:99px;outline-offset:1px;
+  }
+}
+@media (max-width:379px) and (prefers-reduced-motion:no-preference){
+  #footer .footer-dock :is(a,button)::before {transition:border-radius .3s,transform .32s var(--ease),background .2s}
+  #footer .footer-dock :is(a,button):is(:hover,:focus-visible,:active)::before {border-radius:32%}
+  #footer .footer-dock :is(a,button)::after {border-radius:24px}
+}

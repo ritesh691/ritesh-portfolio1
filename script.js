@@ -106,6 +106,12 @@ if (location.protocol === "file:") {
     page.querySelector("#filters").hidden = true;
     page.querySelectorAll(".skills div").forEach(row => { row.hidden = false; });
     page.querySelectorAll(".pointer-ring").forEach(node => node.remove());
+    page.querySelectorAll(".stack-map,.stack-description").forEach(node=>node.remove());
+    page.querySelectorAll(".gallery .preview").forEach(node=>node.removeAttribute("aria-describedby"));
+    page.querySelector("#project-gallery").classList.remove("scanning");
+    page.querySelector("#xray").setAttribute("aria-pressed","false");
+    page.querySelector("#xray").hidden=true;
+    page.querySelector("nav").removeAttribute("data-flow");
     page.querySelectorAll(".preview").forEach(node => node.removeAttribute("style"));
     page.querySelectorAll("nav,.portrait,.reading-progress").forEach(el=>el.removeAttribute("style"));
     page.removeAttribute("data-theme");
@@ -352,6 +358,7 @@ function trackScenery() {
     const amount=(innerHeight*.66-top-25)/height;
     milestones[index].style.setProperty("--draw",reducedMotion.matches?1:Math.min(1,Math.max(0,amount)));
     milestones[index].classList.toggle("reached",amount>=0);
+    milestones[index].classList.toggle("tracking",amount>=0 && amount<1 && index<milestones.length-1);
   });
 }
 const navigation = [...nav.querySelectorAll("a")];
@@ -1007,7 +1014,7 @@ reducedMotion.addEventListener("change",clearFluid);
 // The native cursor handles the hit point. The decorative ring never captures input.
 const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
 // Keep each button's hit area stable and limit the attraction to a few pixels.
-for (const target of document.querySelectorAll(".actions .button,.compose-email,.social,.footer-dock :is(a,button),.gallery .project")) {
+for (const target of document.querySelectorAll(".actions .button,.compose-email,.social,.gallery .project")) {
   const spotlight=target.matches(".project");
   function release() {
     target.style.removeProperty("--mx");

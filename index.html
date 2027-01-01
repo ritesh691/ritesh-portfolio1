@@ -32,6 +32,10 @@
   <script defer src="assets/nature.js"></script>
   <link rel="stylesheet" href="assets/skill-toys.css">
   <script defer src="assets/skill-toys.js"></script>
+  <link rel="stylesheet" href="assets/optics.css">
+  <script defer src="assets/optics.js"></script>
+  <link rel="stylesheet" href="assets/interactions.css">
+  <script defer src="assets/interactions.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -237,9 +241,16 @@
       <div class="wrap">
         <div class="section-head">
           <h2 id="projects-heading">Selected <em>projects</em></h2>
-          <a class="sub-link" href="https://github.com/ritesh691?tab=repositories">All repositories <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <div class="project-tools">
+            <button id="xray" type="button" aria-pressed="false" aria-controls="project-gallery" aria-label="X-Ray project technologies" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20M8 8h8M8 16h8"/></svg>
+              X-Ray
+              <span aria-hidden="true"></span>
+            </button>
+            <a class="sub-link" href="https://github.com/ritesh691?tab=repositories">All repositories <svg aria-hidden="true"><use href="#out"/></svg></a>
+          </div>
         </div>
-        <div class="gallery">
+        <div class="gallery" id="project-gallery">
           <article class="project" id="panel-0" aria-labelledby="project-0">
             <div class="demo-frame">
               <button type="button" class="preview bridge" aria-label="Open SkillBridge details" aria-haspopup="dialog" aria-controls="detail">

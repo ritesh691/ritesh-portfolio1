@@ -193,8 +193,9 @@ function buildArchitecture(index) {
     let timer;
     function cancel(){clearTimeout(timer);stop()}
     frame.addEventListener("pointerenter",e=>{
-      if(hover.matches && e.pointerType==="mouse" && !toggle.matches(":hover"))timer=setTimeout(play,300);
+      if(hover.matches && e.pointerType==="mouse" && !toggle.matches(":hover") && !frame.closest('.scanning'))timer=setTimeout(play,300);
     });
+    frame.addEventListener("scanchange",cancel);
     frame.addEventListener("pointerleave",()=>{if(hover.matches)cancel()});
     toggle.addEventListener("click",()=>{clearTimeout(timer);active?stop():play()});
     frame.querySelector(".preview").addEventListener("click",cancel);

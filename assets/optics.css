@@ -1,0 +1,71 @@
+/* A clear centre keeps labels legible under the pointer. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .pointer-ring.visible {opacity:1}
+  .pointer-ring.visible::before {
+    width:50px;height:50px;box-sizing:border-box;
+    border-color:color-mix(in srgb,var(--accent) 48%,transparent);
+    box-shadow:inset 1px 2px 3px var(--line),inset -2px -3px 7px var(--line);
+    background:radial-gradient(ellipse 45% 19% at 36% 12%,var(--strong),transparent);
+    backdrop-filter:url(#rp-glass);
+  }
+  .pointer-ring.over::after {opacity:0}
+  body:has(:is(.hack-photo a,.campus):hover) .pointer-ring {opacity:0}
+}
+
+/* Perforated film gates, with the two original links as frames. */
+.hack-pair .hack-photo a {
+  --rail:clamp(15px,1.65vw,24px);
+  padding:var(--rail) 7px;
+  aspect-ratio:auto;overflow:hidden;background:var(--deep);
+  border-color:var(--strong);border-radius:5px;
+}
+.hack-pair .hack-photo img {aspect-ratio:16/9;height:auto}
+.hack-pair .hack-photo a::before,.hack-pair .hack-photo a::after {
+  inset:0 0 auto; height:var(--rail);transform:none;
+  background:linear-gradient(90deg,transparent 5px,var(--accent) 5px 13px,transparent 13px) 0 center/20px 40% repeat-x;
+  opacity:.63;
+}
+.hack-pair .hack-photo a::after {inset:auto 0 0}
+.hack-pair .hack-photo a:is(:hover,:focus-visible){border-color:var(--accent)}
+.hack-photo figcaption span::before {content:"FRAME ";font:600 .6rem var(--sans);letter-spacing:.13em;vertical-align:middle}
+.skill-layout {position:relative;isolation:isolate}
+.skill-map {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;color:var(--accent)}
+.skill-map path {stroke:currentColor;stroke-width:1;fill:none;opacity:.7}
+.skill-map circle {fill:var(--ink);filter:drop-shadow(0 0 3px currentColor)}
+.sky-motion .meteor {display:none}
+.sky-motion .comet {display:none}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .hack-photo {animation:advance-frame linear both;animation-timeline:view();animation-range:entry 0% entry 95%}
+    .hack-photo:nth-child(2) {animation-range:entry 5% entry 100%}
+    .hack-pair .hack-photo a::before,.hack-pair .hack-photo a::after {
+      animation:wind-film linear both;animation-timeline:view();
+    }
+  }
+  .journey li.tracking::after {
+    background:linear-gradient(var(--accent) 65%,var(--ink));
+  }
+  .journey li.tracking .track-light {
+    content:"";position:absolute;left:-4px;top:calc(21px + var(--draw)*100%);
+    width:10px;height:10px;rotate:45deg;background:var(--ink);
+    box-shadow:0 0 5px var(--accent),0 0 15px var(--accent);pointer-events:none;z-index:2;
+  }
+  .journey li.reached summary small {color:var(--accent)}
+  #footer.on-screen:not([data-weather=Rain],[data-weather=Storm]) .comet {
+    display:block;position:absolute;left:var(--start);top:var(--alt);
+    rotate:-26deg;width:clamp(55px,10vw,155px);height:2px;
+    background:linear-gradient(90deg,var(--ink),var(--accent) 12%,transparent);
+    animation:sky-pass 13s var(--wait) linear infinite both;
+  }
+  .comet::before {content:"";position:absolute;top:-1px;width:4px;height:4px;
+    border-radius:50%;background:var(--ink);box-shadow:0 0 6px var(--ink),0 0 14px var(--accent)}
+  #footer.on-screen.still .sky-motion .comet {animation-play-state:paused}
+}
+@keyframes advance-frame {from{translate:7% 0;rotate:1deg}to{translate:0;rotate:0deg}}
+@keyframes wind-film {to{background-position:-120px center}}
+@keyframes sky-pass {
+  0%,10%,100% {opacity:0}
+  0% {transform:translateX(0) scaleX(.15)}
+  2% {opacity:.95}
+  10%,100% {transform:translateX(clamp(-410px,-33vw,-150px)) scaleX(1)}
+}
