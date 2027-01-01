@@ -75,3 +75,12 @@
 .code-row .literal {color:var(--green)}
 .code-row .keyword {color:var(--accent)}
 @media(max-width:420px){.demo-stage pre{padding:4%;font-size:.74rem}.code-row{padding-left:1.55em}}
+
+.case-study {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;margin:8px 0 26px;counter-reset:case-step}
+.case-study>div {border-top:1px solid var(--line);counter-increment:case-step}
+#story .case-study h4 {display:flex;align-items:center;gap:10px;margin:16px 0 8px;font:550 1.38rem var(--serif)}
+.case-study h4::before {content:counter(case-step,decimal-leading-zero);font:500 .78rem var(--sans);color:var(--accent);letter-spacing:.08em}
+#story .case-study p {font-size:.96rem}
+@media(max-width:660px){
+  .case-study {grid-template-columns:1fr;gap:14px}
+}

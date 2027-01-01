@@ -1,0 +1,41 @@
+/* Local motion layers use the inherited theme. */
+[data-nature] {position:absolute;pointer-events:none;user-select:none}
+.sun-shafts {inset:-12% 15% 0 -20%;z-index:-1;opacity:.56;transform-origin:78% 0;
+  background:repeating-conic-gradient(from 191deg at 78% 0,transparent 0 4deg,var(--mist) 6deg,transparent 9deg 10deg,color-mix(in srgb,var(--accent) 32%,transparent) 11deg,transparent 13deg 20deg);
+  mask-image:radial-gradient(ellipse 74% 85% at 68% 0,black 3%,transparent 100%);filter:blur(5px);
+  animation:sun-fan 14s ease-in-out infinite alternate}
+@keyframes sun-fan {from{rotate:-4deg;opacity:.58}to{rotate:6deg;opacity:.8}}
+.water-ring {width:164px;height:70px;translate:-50% -50%;border:1px solid var(--accent);border-radius:50%;
+  box-shadow:inset 0 0 9px var(--mist),0 0 4px var(--mist);animation:water-bloom 1.45s ease-out forwards}
+.water-ring::after {content:"";position:absolute;inset:14%;border-radius:50%;border:1px solid var(--ink);opacity:.55}
+@keyframes water-bloom {0%{scale:.08;opacity:0}18%{opacity:.46}100%{scale:1.3;opacity:0}}
+.scattering {mask-image:radial-gradient(circle at var(--burst-x) var(--burst-y),transparent 0 var(--hole),black calc(var(--hole) + 14px))}
+.letter-dust {z-index:5}
+.fold-host {position:relative}
+.paper-curl {right:0;top:0;width:min(15vw,174px);aspect-ratio:1;z-index:1;
+  background:linear-gradient(135deg,var(--paper) 42%,var(--strong) 49%,var(--ink) 50%,var(--haze) 60%,var(--panel) 76%,var(--paper));
+  clip-path:polygon(0 0,100% 0,100% 100%);transform-origin:100% 0;scale:0}
+.paper-curl::after {content:"";position:absolute;inset:0;clip-path:polygon(0 0,100% 0,100% 100%);background:linear-gradient(135deg,var(--surface) 45%,var(--accent) 50%,transparent 51%);translate:8% -8%}
+.gallery .preview.folding .artwork {clip-path:inset(0 50% 0 0);animation:left-sheet .83s cubic-bezier(.4,.04,.22,1) both}
+.gallery .preview.folding .fold-leaf {clip-path:inset(0 0 0 50%);animation-name:right-sheet}
+@keyframes left-sheet {from{transform:perspective(750px) rotateY(68deg);filter:brightness(.65)}to{transform:none;filter:none}}
+@keyframes right-sheet {from{transform:perspective(750px) rotateY(-68deg);filter:brightness(1.22)}to{transform:none;filter:none}}
+.ink-wash {mask-size:100% 100%;mask-repeat:no-repeat}
+.glass-detail {overflow:hidden;border-radius:50%;border:1px solid var(--ink);box-shadow:0 5px 20px var(--deep),inset 0 0 10px var(--mist);z-index:2}
+.glass-detail::after {content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 25% 20%,var(--mist),transparent 45%);box-shadow:inset 0 0 12px var(--mist);border-radius:inherit}
+.gold-moth {width:40px;height:32px;display:flex;align-items:center;justify-content:center;z-index:2;perspective:70px;transform-origin:50% 86%;color:var(--accent)}
+.gold-moth svg {display:block;width:19px;height:32px;stroke-width:.7;transform-origin:right center;animation:wingbeat .24s ease-in-out infinite alternate}
+.gold-moth svg+svg {scale:-1 1;transform-origin:50% 50%;animation-name:other-wing}
+.gold-moth::after {content:"";position:absolute;width:2px;height:15px;background:currentColor;top:11px;border-radius:80%}
+@keyframes wingbeat {to{transform:rotateY(77deg)}}
+@keyframes other-wing {to{transform:translateX(39%) rotateY(77deg)}}
+.aurora-field {inset:0 0 auto;width:100%;height:57%;opacity:.62;mask-image:linear-gradient(black 55%,transparent)}
+.firefly-field {inset:auto 0 0;width:100%;height:47%}
+@media(max-width:700px){
+  .gold-moth {scale:.72}
+  .water-ring {width:106px;height:50px}
+}
+@media(prefers-reduced-motion:reduce){
+  [data-nature]{display:none!important}
+  .scattering,.ink-wash {mask-image:none!important}
+}

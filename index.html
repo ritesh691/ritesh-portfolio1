@@ -28,6 +28,8 @@
   <script defer src="assets/extras.js"></script>
   <link rel="stylesheet" href="assets/showcase.css">
   <script defer src="assets/showcase.js"></script>
+  <link rel="stylesheet" href="assets/nature.css">
+  <script defer src="assets/nature.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -253,17 +255,19 @@
               <h3 id="project-0"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="SkillBridge project details">SkillBridge</button></h3>
               <p data-edit="SkillBridge description">Students can filter jobs and internships by location and skill match, save a college profile and follow listings to the original application.</p>
               <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>Express</li><li>MongoDB</li></ul>
-              <button type="button" class="notes-link" aria-label="Architecture and notes for SkillBridge" aria-haspopup="dialog" aria-controls="detail">Architecture &amp; notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
+              <button type="button" class="notes-link" aria-label="View case study for SkillBridge" aria-haspopup="dialog" aria-controls="detail">View case study <svg aria-hidden="true"><use href="#forward"/></svg></button>
               <div class="links">
                 <a href="https://github.com/ritesh691/SkillBridge" aria-label="Source code for SkillBridge"><svg aria-hidden="true"><use href="#git"/></svg><span>Source code</span></a>
                 <a href="https://github.com/ritesh691/SkillBridge#run-locally" aria-label="Run locally for SkillBridge">Run locally <svg aria-hidden="true"><use href="#out"/></svg></a>
               </div>
             </div>
             <template>
-              <h4>Finding the right campus</h4>
-              <p>College names can vary across applications. Students can look up a campus by name, abbreviation, district or AISHE code, then save it to their profile to reuse the details.</p>
-              <h4>Searching across job boards</h4>
-              <p>A Node.js task imports openings from employer job boards and AICTE. Students can filter by location, company and work mode, then follow a listing to the original application.</p>
+              <div class="case-study">
+                <div><h4>Problem</h4><p>Students need to compare openings across job boards and identify the skills each role requires.</p></div>
+                <div><h4>Approach</h4><p>I used a Node.js task to import employer and AICTE listings, then compared each role’s requirements with the student’s skills.</p></div>
+                <div><h4>Challenge</h4><p>A match percentage alone hides what the applicant still needs to learn. College names also vary between applications.</p></div>
+                <div><h4>Solution</h4><p>SkillBridge shows matched and missing skills alongside the score. A student can find a campus by name, abbreviation, district or AISHE code, save it, and follow a listing to the original application.</p></div>
+              </div>
             </template>
           </article>
           <article class="project" id="panel-1" aria-labelledby="project-1">
@@ -282,17 +286,19 @@
               <h3 id="project-1"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="TwitterC project details">TwitterC</button></h3>
               <p data-edit="TwitterC description">One Express API serves the web and Android apps. People can share posts in direct messages or send public links that open without an account.</p>
               <ul class="tags"><li>JavaScript</li><li>Node.js</li><li>Express</li><li>MongoDB</li><li>Capacitor</li></ul>
-              <button type="button" class="notes-link" aria-label="Architecture and notes for TwitterC" aria-haspopup="dialog" aria-controls="detail">Architecture &amp; notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
+              <button type="button" class="notes-link" aria-label="View case study for TwitterC" aria-haspopup="dialog" aria-controls="detail">View case study <svg aria-hidden="true"><use href="#forward"/></svg></button>
               <div class="links">
                 <a href="https://github.com/ritesh691/Twitter-clone" aria-label="Source code for TwitterC"><svg aria-hidden="true"><use href="#git"/></svg><span>Source code</span></a>
                 <a href="https://twitter-clone-weld-beta.vercel.app/" aria-label="Live demo for TwitterC">Live demo <svg aria-hidden="true"><use href="#out"/></svg></a>
               </div>
             </div>
             <template>
-              <h4>Sharing a post across devices</h4>
-              <p>The Android app runs in a WebView. Its local address won’t work on a friend’s laptop, so the share action builds a public link from the post ID. Vercel routes that link to a dedicated page.</p>
-              <h4>What a guest can see</h4>
-              <p>The web and Android clients use the same Express API. When a guest opens a shared link, the server checks the author’s privacy settings before returning the post.</p>
+              <div class="case-study">
+                <div><h4>Problem</h4><p>A post shared from Android needs to open in a desktop browser, even if the recipient has no account.</p></div>
+                <div><h4>Approach</h4><p>I used one Express API for the web and Android clients and built share links from the post ID.</p></div>
+                <div><h4>Challenge</h4><p>The Android WebView’s local address is unusable on another device. A public URL also needs to respect the author’s privacy settings.</p></div>
+                <div><h4>Solution</h4><p>Vercel routes the shared URL to a dedicated page. The server checks the author’s settings before returning the post to a guest.</p></div>
+              </div>
             </template>
           </article>
           <article class="project" id="panel-2" aria-labelledby="project-2">
@@ -311,17 +317,19 @@
               <h3 id="project-2"><button type="button" aria-haspopup="dialog" aria-controls="detail" aria-label="Appointment Scheduler project details">Appointment Scheduler</button></h3>
               <p data-edit="Appointment Scheduler description">Patients can find a time by department, book a visit and reschedule. The server checks availability again when a patient confirms a booking.</p>
               <ul class="tags"><li>HTML &amp; CSS</li><li>JavaScript</li><li>Node.js</li><li>Express</li></ul>
-              <button type="button" class="notes-link" aria-label="Architecture and notes for Appointment Scheduler" aria-haspopup="dialog" aria-controls="detail">Architecture &amp; notes <svg aria-hidden="true"><use href="#forward"/></svg></button>
+              <button type="button" class="notes-link" aria-label="View case study for Appointment Scheduler" aria-haspopup="dialog" aria-controls="detail">View case study <svg aria-hidden="true"><use href="#forward"/></svg></button>
               <div class="links">
                 <a href="https://github.com/ritesh691/Booking-Appointment-Website" aria-label="Source code for Appointment Scheduler"><svg aria-hidden="true"><use href="#git"/></svg><span>Source code</span></a>
                 <a href="https://github.com/ritesh691/Booking-Appointment-Website#installation" aria-label="Run locally for Appointment Scheduler">Run locally <svg aria-hidden="true"><use href="#out"/></svg></a>
               </div>
             </div>
             <template>
-              <h4>Finding an available slot</h4>
-              <p>Patients choose a department and date. The Express API compares working hours with existing bookings and returns the times still available.</p>
-              <h4>Checking again at booking</h4>
-              <p>A slot can fill while a patient completes the form. The server checks availability again when the patient saves. For edits, it excludes the current appointment so a patient can update their details without giving up the original time.</p>
+              <div class="case-study">
+                <div><h4>Problem</h4><p>Patients need to find an available time for their department and change an existing appointment without losing its slot.</p></div>
+                <div><h4>Approach</h4><p>I used an Express API to compare working hours with existing bookings for the chosen department and date.</p></div>
+                <div><h4>Challenge</h4><p>Another patient can take the selected time while the form is open. Editing a booking can also make it appear to conflict with itself.</p></div>
+                <div><h4>Solution</h4><p>The server rechecks availability when the patient saves. For edits, it excludes the current appointment from the check so the patient can keep the original time.</p></div>
+              </div>
             </template>
           </article>
         </div>

@@ -1436,3 +1436,44 @@ main h2:not(.role) {position:relative}
 @media(prefers-reduced-motion:reduce){
   .gallery .preview:not(.bridge) .artwork img {transition:none}
 }
+
+/* Footer controls only. The button hit areas stay in place while the icons lift. */
+@media (prefers-reduced-motion:no-preference) {
+  #footer .footer-dock :is(a,button) {
+    translate:none;transform:none;
+    background:transparent;color:var(--accent);isolation:isolate;
+    --lift:0px;--size:1;--tilt:0deg;
+  }
+  #footer .footer-dock :is(a,button)::before {
+    content:"";position:absolute;inset:2px;width:auto;height:auto;z-index:-1;
+    background:var(--surface);border:1px solid var(--strong);border-radius:50%;
+    box-shadow:0 3px var(--deep),inset 0 1px var(--line);
+  }
+  #footer .footer-dock :is(a,button)::before,
+  #footer .footer-dock :is(a,button) svg {
+    transform:translateY(var(--lift)) scale(var(--size)) rotate(var(--tilt));
+    transition:transform .42s cubic-bezier(.2,1.65,.35,1),background .18s,color .18s,border-color .18s;
+  }
+  #footer .footer-dock :is(a,button)::after {
+    bottom:calc(100% + 24px);transform:translateY(6px);transition:opacity .18s,transform .24s var(--ease);
+  }
+  #footer .footer-dock :is(a,button):is(:focus-visible,:hover) {
+    --lift:-11px;--size:1.16;--tilt:-7deg;color:var(--accent-ink)
+  }
+  #footer .footer-dock :is(a,button):is(:focus-visible,:hover)::before {
+    background:var(--accent);border-color:var(--accent);
+    box-shadow:0 4px var(--deep),0 9px 16px var(--line)
+  }
+  #footer .footer-dock :is(a,button):is(:focus-visible,:hover)::after {transform:translateY(0);opacity:1}
+  #footer .footer-dock :is(a,button):active {--lift:2px;--size:.9;--tilt:0deg}
+  #footer .footer-dock :is(a,button):active::before,
+  #footer .footer-dock :is(a,button):active svg {transition-duration:.09s}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #footer .footer-dock :is(a,button):has(+ :hover),
+  #footer .footer-dock :hover + :is(a,button) {--lift:-3px;--size:1.05}
+}
+@media(max-width:500px){
+  #footer .footer-dock button:last-child::after {right:0}
+  #footer .footer-dock a:first-child::after {left:0}
+}

@@ -479,9 +479,10 @@ function showProject(index,source) {
   const visual = project.querySelector(".preview img").cloneNode(true);
   visual.className = project.querySelector(".preview").classList[1];
   title.id = "project-title";
-  document.querySelector("#count").textContent = "Project " + (current + 1) + " of " + projects.length;
-  story.replaceChildren(title,overview,tags,buildArchitecture(current),projectReveal(project,visual),
+  document.querySelector("#count").textContent = "Case study " + (current + 1) + " of " + projects.length;
+  story.replaceChildren(title,overview,tags,
     project.querySelector("template").content.cloneNode(true),
+    buildArchitecture(current),projectReveal(project,visual),
     project.querySelector(".links").cloneNode(true));
   if (!detail.open) {
     detail.showModal();
